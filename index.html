@@ -50,7 +50,10 @@ aside{background:var(--side);color:#d9d9d9;border-right:1px solid #1a1a1a;positi
  .theme button span{display:none}
 }
 
-main{padding:24px clamp(14px,3vw,36px) 60px;max-width:1140px;width:100%}
+main{padding:24px clamp(14px,3vw,44px) 60px;max-width:1680px;width:100%}
+/* telas grandes: tudo um pouco maior para não sobrar espaço */
+@media(min-width:1800px){.app{zoom:1.12;min-height:calc(100vh / 1.12)}aside{height:calc(100vh / 1.12)}}
+@media(min-width:2300px){.app{zoom:1.25;min-height:calc(100vh / 1.25)}aside{height:calc(100vh / 1.25)}}
 .mh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
 .mh h1{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;letter-spacing:-.02em}
 .mh p{color:var(--mute);margin-top:2px;font-size:15px}
@@ -369,7 +372,7 @@ dialog::backdrop{background:rgba(16,24,40,.35)}
 .h2c:hover{border-color:var(--g);background:#181818}
 .h2c b{color:#fff;font-size:19px;font-weight:700}
 .h2c.w b{color:#ffb35c}
-.hs{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 6px 6px 18px;margin-top:22px;max-width:720px;color:#111}
+.hs{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 6px 6px 18px;margin-top:22px;max-width:860px;color:#111}
 .hs svg{color:#8a8a8a;flex:none}
 .hs input{flex:1;border:0;background:none;min-height:44px;font-size:17px;outline:none;color:#111}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -576,8 +579,8 @@ function nav(){
  <button class="nv${on('clientes')}" data-act="go" data-v="clientes">${NI.cl}<span class="t">Clientes com pendências</span><i>${list('clientes').filter(c=>c.status!=='entregue').length}</i></button>
  <button class="nv${on('devolucoes')}" data-act="go" data-v="devolucoes">${NI.dv}<span class="t">Para devolução</span><i>${list('devolucoes').filter(d=>d.status!=='devolvido').length}</i></button></div>`;
  requestAnimationFrame(()=>{const a=$('#nav .nv.on');if(a&&innerWidth<=860){const p=$('#nav');p.scrollLeft=a.offsetLeft-p.clientWidth/2+a.offsetWidth/2}});
- const tot=est(it.filter(i=>i.status!=='entregue')),np=it.filter(i=>precoDe(i)!=null).length;
- $('#sum').innerHTML=`Estimado das compras<b>${money(tot)||'R$ 0,00'}</b>${np} de ${it.length} itens com preço`;
+ const ab=it.filter(i=>i.status==='comprar'||i.status==='info'),tot=est(ab),np=ab.filter(i=>precoDe(i)!=null).length;
+ $('#sum').innerHTML=`Estimado das compras<b>${money(tot)||'R$ 0,00'}</b>${np} de ${ab.length} itens com preço`;
  const th=document.documentElement.dataset.tema==='escuro'?'dark':'light';
  $('#th-light').classList.toggle('on',th==='light');$('#th-dark').classList.toggle('on',th==='dark');
 }
