@@ -5,6 +5,7 @@
 // Segredos opcionais:
 //   MODELO      → padrão "claude-haiku-5-5" (o mais barato)
 //   MAX_BUSCAS  → padrão 3 buscas na web por pesquisa
+//   MAX_PAGINAS → padrão 6 páginas de produto abertas para ler o preço
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -23,21 +24,24 @@ const json = (body: unknown, status = 200) =>
 function montarPrompt(q: string, detalhe?: string, qtd?: number) {
   return `Você é um pesquisador de preços para compras de uma construtora no Brasil.
 Pesquise na internet AGORA ofertas à venda deste produto: "${q}".${detalhe ? `\nContexto: ${detalhe}.` : ""}${qtd ? `\nQuantidade necessária: ${qtd}.` : ""}
-Procure em lojas brasileiras (Mercado Livre, Amazon Brasil, Magazine Luiza, Casas Bahia, Shopee, Leroy Merlin, MadeiraMadeira, Mobly, Tok&Stok e outras).
+Procure em lojas brasileiras: Mercado Livre, Shopee, Amazon Brasil, Magazine Luiza, Casas Bahia, Leroy Merlin, MadeiraMadeira, Mobly, Tok&Stok e outras. Inclua ofertas da Shopee sempre que achar.
 Traga de 5 a 10 ofertas diferentes do mesmo tipo de produto, de lojas ou anúncios diferentes.
 
 MUITO IMPORTANTE sobre os links: cada link tem que abrir a PÁGINA DE UM PRODUTO (um anúncio só, onde dá para clicar em comprar).
 Nunca use link de página de busca, lista, categoria ou vitrine.
-Certo: produto.mercadolivre.com.br/MLB-123..., mercadolivre.com.br/nome/p/MLB123..., amazon.com.br/nome/dp/B0..., magazineluiza.com.br/nome/p/abc123/..., casasbahia.com.br/nome/p/123..., madeiramadeira.com.br/nome-123.html
+Certo: produto.mercadolivre.com.br/MLB-123..., mercadolivre.com.br/nome/p/MLB123..., shopee.com.br/nome-i.123.456, amazon.com.br/nome/dp/B0..., magazineluiza.com.br/nome/p/abc123/..., casasbahia.com.br/nome/p/123..., madeiramadeira.com.br/nome-123.html
 Errado: lista.mercadolivre.com.br/..., /busca/..., /s?k=..., /b?node=..., /categoria/..., resultado-busca
-Para achar páginas de produto, pesquise com termos como: ${q} site:produto.mercadolivre.com.br, ${q} amazon.com.br dp, ${q} magazineluiza.com.br p.
+Para achar páginas de produto, pesquise com termos como: ${q} site:produto.mercadolivre.com.br, ${q} site:shopee.com.br, ${q} amazon.com.br dp, ${q} magazineluiza.com.br p.
 Se para uma oferta você só achar página de busca, NÃO inclua essa oferta.
 
-Para cada oferta: título curto do anúncio, nome da loja, preço à vista em reais (número, ex. 1299.9), o link da página do produto (https) e, se aparecer na fonte, o link da foto do produto (https, termina em .jpg, .jpeg, .png ou .webp).
+O PREÇO é obrigatório em toda oferta. Se o preço não aparecer no resultado da busca, abra a página do produto com a ferramenta web_fetch para ler o preço.
+Se mesmo assim não achar o preço, NÃO inclua a oferta.
+
+Para cada oferta: título curto do anúncio, nome da loja, preço à vista em reais (número, ex. 1299.9) e o link da página do produto (https).
 Em "obs" no máximo 4 palavras sobre o que vem (ex.: "inclui 4 cadeiras", "kit com 6"); vazio se não houver nada importante.
-Use só preços e links que aparecem nas fontes. Não invente. Se não achar o preço ou a foto, use null.
+Use só preços e links que aparecem nas fontes. Não invente.
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
-{"ofertas":[{"titulo":"...","loja":"...","preco":0,"url":"https://...","imagem":null,"obs":"..."}],"resumo":"uma frase curta comparando as opções"}`;
+{"ofertas":[{"titulo":"...","loja":"...","preco":0,"url":"https://...","obs":"..."}],"resumo":"uma frase curta comparando as opções"}`;
 }
 
 // Link de página de busca/lista/categoria (não leva ao produto)
@@ -59,6 +63,13 @@ const PRODUTO: Record<string, RegExp> = {
   "shopee.com.br": /-i\.\d+\.\d+|\/product\/\d+\/\d+/i,
   "leroymerlin.com.br": /_\d{6,}/i,
 };
+
+const temPreco = (o: Record<string, unknown>) => {
+  const p = typeof o.preco === "string" ? parseFloat(o.preco.replace(/\./g, "").replace(",", ".")) : o.preco;
+  if (typeof p === "number" && p > 0) { o.preco = p; return true; }
+  return false;
+};
+const boa = (o: Record<string, unknown>) => ehProduto(o.url) && temPreco(o);
 
 function ehProduto(url: unknown): boolean {
   if (typeof url !== "string" || !/^https:\/\//i.test(url)) return false;
@@ -118,7 +129,8 @@ Deno.serve(async (req) => {
     // Uma rodada de conversa com o Claude (com continuação se a API pausar).
     // Sem "pensamento" (thinking): ele gastava o limite pensando e não escrevia a lista.
     const mensagens: any[] = [{ role: "user", content: montarPrompt(q, detalhe, qtd) }];
-    const uso = { buscas: 0, entrada: 0, saida: 0 };
+    const uso: Record<string, number> = { buscas: 0, paginas: 0, entrada: 0, saida: 0 };
+    let comFetch = true; // web_fetch: abre a página do produto para ler o preço
     async function rodada(buscas: number): Promise<{ blocos: any[]; parada: string } | Response> {
       const blocos: any[] = [];
       let parada = "";
@@ -134,7 +146,12 @@ Deno.serve(async (req) => {
             model: Deno.env.get("MODELO") ?? "claude-haiku-5-5",
             max_tokens: 4000,
             thinking: { type: "disabled" },
-            tools: [{
+            tools: [...(comFetch ? [{
+              type: "web_fetch_20250910",
+              name: "web_fetch",
+              max_uses: Number(Deno.env.get("MAX_PAGINAS") ?? 6),
+              max_content_tokens: 6000,
+            }] : []), {
               type: "web_search_20250305",
               name: "web_search",
               max_uses: buscas,
@@ -150,12 +167,17 @@ Deno.serve(async (req) => {
           }),
         });
         const r = await resp.json();
+        if (!resp.ok && comFetch && resp.status === 400 && /fetch/i.test(r?.error?.message ?? "")) {
+          console.log("sem web_fetch:", r?.error?.message);
+          comFetch = false; volta--; continue; // tenta de novo só com a busca
+        }
         if (!resp.ok) {
           const tipo = r?.error?.type ?? "";
           console.log("erro da API", tipo, r?.error?.message);
           return json({ erro: tipo === "rate_limit_error" ? "limite" : "api", detalhe: r?.error?.message ?? "" }, 502);
         }
         uso.buscas += r.usage?.server_tool_use?.web_search_requests ?? 0;
+        uso.paginas = (uso.paginas ?? 0) + (r.usage?.server_tool_use?.web_fetch_requests ?? 0);
         uso.entrada += r.usage?.input_tokens ?? 0;
         uso.saida += r.usage?.output_tokens ?? 0;
         blocos.push(...(r.content ?? []));
@@ -169,21 +191,21 @@ Deno.serve(async (req) => {
     let res = await rodada(maxBuscas);
     if (res instanceof Response) return res;
     let { ofertas: todas, resumo } = lerOfertas(res.blocos);
-    let boas = todas.filter((o) => ehProduto(o.url));
-    const descartadas = todas.filter((o) => !ehProduto(o.url)).map((o) => String(o.url));
+    let boas = todas.filter(boa);
+    const descartadas = todas.filter((o) => !boa(o)).map((o) => String(o.url));
 
     // Poucos links de produto: pede uma vez para achar as páginas dos produtos
     if (boas.length < 4 && res.parada !== "max_tokens") {
       mensagens.push({
         role: "user",
-        content: `Estes links são páginas de busca ou lista, não de produto: ${descartadas.slice(0, 10).join(" , ") || "(nenhum link válido)"}.
-Pesquise de novo e traga ofertas com link da PÁGINA DO PRODUTO (anúncio único), como produto.mercadolivre.com.br/MLB-..., amazon.com.br/.../dp/..., magazineluiza.com.br/.../p/....
+        content: `Estas ofertas não servem porque o link não é de página de produto ou falta o preço: ${descartadas.slice(0, 10).join(" , ") || "(nenhuma oferta válida)"}.
+Pesquise de novo e traga ofertas com link da PÁGINA DO PRODUTO (anúncio único) e com o preço, como produto.mercadolivre.com.br/MLB-..., shopee.com.br/...-i.123.456, amazon.com.br/.../dp/..., magazineluiza.com.br/.../p/.... Use web_fetch para ler o preço na página se precisar.
 Responda SOMENTE com o JSON completo, no mesmo formato, com todas as ofertas boas (as que já tinham link de produto também).`,
       });
       const res2 = await rodada(2);
       if (res2 instanceof Response) return res2;
       const v2 = lerOfertas(res2.blocos);
-      const boas2 = v2.ofertas.filter((o) => ehProduto(o.url));
+      const boas2 = v2.ofertas.filter(boa);
       const vistos = new Set(boas.map((o) => String(o.url)));
       for (const o of boas2) if (!vistos.has(String(o.url))) { boas.push(o); vistos.add(String(o.url)); }
       if (v2.resumo) resumo = v2.resumo;
@@ -195,27 +217,7 @@ Responda SOMENTE com o JSON completo, no mesmo formato, com todas as ofertas boa
       if (res.parada === "max_tokens") return json({ erro: "api", detalhe: "resposta cortada" }, 502);
     }
 
-    const ofertas = boas.slice(0, 10);
-    // Busca a foto de cada produto na própria página da loja (og:image)
-    await Promise.allSettled(ofertas.map(async (o) => {
-      const ok = (u: unknown) => typeof u === "string" && /^https:\/\//.test(u);
-      if (ok(o.imagem)) return;
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 4000);
-      try {
-        const pg = await fetch(String(o.url), {
-          signal: ctl.signal,
-          headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-            "Accept-Language": "pt-BR,pt;q=0.9",
-          },
-        });
-        const html = (await pg.text()).slice(0, 400000);
-        const m = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/i)
-          ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
-        if (m && ok(m[1])) o.imagem = m[1].replace(/&amp;/g, "&");
-      } catch { /* sem foto */ } finally { clearTimeout(t); }
-    }));
+    const ofertas = boas.slice(0, 10).map((o) => ({ ...o, imagem: null }));
     return json({ ofertas, resumo, uso });
   } catch (e) {
     return json({ erro: "falha", detalhe: String(e) }, 500);
