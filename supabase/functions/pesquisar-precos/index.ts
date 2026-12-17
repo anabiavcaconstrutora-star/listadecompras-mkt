@@ -56,46 +56,64 @@ Deno.serve(async (req) => {
     const chave = Deno.env.get("ANTHROPIC_API_KEY");
     if (!chave) return json({ erro: "sem_chave" }, 500);
 
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": chave,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model: Deno.env.get("MODELO") ?? "claude-haiku-5-5",
-        max_tokens: 2500,
-        tools: [{
-          type: "web_search_20250305",
-          name: "web_search",
-          max_uses: Number(Deno.env.get("MAX_BUSCAS") ?? 3),
-          user_location: {
-            type: "approximate",
-            city: "Vitória da Conquista",
-            region: "Bahia",
-            country: "BR",
-            timezone: "America/Bahia",
-          },
-        }],
-        messages: [{ role: "user", content: montarPrompt(q, detalhe, qtd) }],
-      }),
-    });
-
-    const r = await resp.json();
-    if (!resp.ok) {
-      const tipo = r?.error?.type ?? "";
-      return json({ erro: tipo === "rate_limit_error" ? "limite" : "api", detalhe: r?.error?.message ?? "" }, 502);
+    // Conversa com o Claude. Sem "pensamento" (thinking): ele gastava o limite
+    // de resposta pensando e não chegava a escrever a lista.
+    const mensagens: unknown[] = [{ role: "user", content: montarPrompt(q, detalhe, qtd) }];
+    let r: any = null;
+    const blocos: any[] = [];
+    for (let volta = 0; volta < 3; volta++) {
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": chave,
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model: Deno.env.get("MODELO") ?? "claude-haiku-5-5",
+          max_tokens: 4000,
+          thinking: { type: "disabled" },
+          tools: [{
+            type: "web_search_20250305",
+            name: "web_search",
+            max_uses: Number(Deno.env.get("MAX_BUSCAS") ?? 3),
+            user_location: {
+              type: "approximate",
+              city: "Vitória da Conquista",
+              region: "Bahia",
+              country: "BR",
+              timezone: "America/Bahia",
+            },
+          }],
+          messages: mensagens,
+        }),
+      });
+      r = await resp.json();
+      if (!resp.ok) {
+        const tipo = r?.error?.type ?? "";
+        console.log("erro da API", tipo, r?.error?.message);
+        return json({ erro: tipo === "rate_limit_error" ? "limite" : "api", detalhe: r?.error?.message ?? "" }, 502);
+      }
+      blocos.push(...(r.content ?? []));
+      // Busca longa: a API pede para continuar de onde parou
+      if (r.stop_reason !== "pause_turn") break;
+      mensagens.push({ role: "assistant", content: r.content });
     }
 
-    const texto = (r.content ?? [])
+    const texto = blocos
       .filter((b: { type: string }) => b.type === "text")
       .map((b: { text: string }) => b.text)
-      .join("");
-    const achado = texto.match(/\{[\s\S]*\}/);
+      .join("")
+      .replace(/```(?:json)?/gi, "");
+    const ini = texto.indexOf("{");
+    const fim = texto.lastIndexOf("}");
     let v: { ofertas?: unknown[]; resumo?: string } = { ofertas: [] };
-    if (achado) {
-      try { v = JSON.parse(achado[0]); } catch { v = { ofertas: [] }; }
+    if (ini >= 0 && fim > ini) {
+      try { v = JSON.parse(texto.slice(ini, fim + 1)); } catch { v = { ofertas: [] }; }
+    }
+    if (!Array.isArray(v.ofertas) || v.ofertas.length === 0) {
+      console.log("sem ofertas", r?.stop_reason, JSON.stringify(r?.usage), texto.slice(0, 500));
+      if (r?.stop_reason === "max_tokens") return json({ erro: "api", detalhe: "resposta cortada" }, 502);
     }
     const ofertas = (Array.isArray(v.ofertas) ? v.ofertas : []).slice(0, 10) as Record<string, unknown>[];
     // Busca a foto de cada produto na própria página da loja (og:image)
