@@ -164,6 +164,10 @@ button.kpi:hover{border-color:var(--mute)}
 .rc{flex:none;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-width:170px;max-width:240px}
 .rc:hover{background:var(--soft)}
 .rc.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.rc-o{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.rc-x{display:grid;place-items:center;width:26px;height:26px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;flex:none}
+.rc-x:hover{background:var(--soft);color:#e5252a}
+.rs-del{color:#c62828}
 .rc b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc span{font-size:13.5px;color:var(--mute)}
 .rc em{font-style:normal;color:var(--ink);font-weight:600}
@@ -314,10 +318,11 @@ dialog::backdrop{background:rgba(16,24,40,.35)}
 .rt .lk{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-weight:500;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .rt .lk:hover{border-color:var(--acc)}
 .rp-f{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.rs-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:6px 0 12px}
+.rs-h{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 12px;margin:6px 0 12px}
 .rs-h h2{font-size:20px;font-weight:700;grid-column:1}
 .rs-h span{font-size:14.5px;color:var(--mute);grid-column:1;grid-row:2}
-.rs-h .ico{grid-column:2;grid-row:1/span 2}
+.rs-h .ico{grid-column:3;grid-row:1/span 2}
+.rs-h .rs-del{grid-column:2;grid-row:1/span 2;margin:0}
 .og{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:4px}
 .drawer .og{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
 .oc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;transition:border-color .18s,transform .18s}
@@ -729,13 +734,13 @@ function scanTick(on){clearInterval(scanT);scanT=null;if(!on)return;let k=0;scan
 function buscaView(){
  const rec=list('buscas').sort((a,b)=>(b.data??0)-(a.data??0)).slice(0,8);
  $('#recentW').hidden=!rec.length;
- $('#recent').innerHTML=rec.map(b=>{const m=minOf(b);return `<button class="rc${ui.busca===b.id?' on':''}" data-act="busca-open" data-id="${esc(b.id)}" aria-expanded="${ui.busca===b.id}"><b>${esc(b.consulta)}</b>${m!=null?`<em>${money(m)}</em>`:''}</button>`}).join('');
+ $('#recent').innerHTML=rec.map(b=>{const m=minOf(b);return `<span class="rc${ui.busca===b.id?' on':''}"><button class="rc-o" data-act="busca-open" data-id="${esc(b.id)}" aria-expanded="${ui.busca===b.id}"><b>${esc(b.consulta)}</b>${m!=null?`<em>${money(m)}</em>`:''}</button><button class="rc-x" data-act="busca-del" data-id="${esc(b.id)}" aria-label="Excluir pesquisa ${esc(b.consulta)}" title="Excluir pesquisa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`}).join('');
  const r=$('#bres');
  if(busy.busca){r.innerHTML=scanHtml(busy.busca);scanTick(true);return}
  if(!Object.keys(busy).some(k=>k!=='busca'))scanTick(false);
  const b=curBusca();
  if(!b){r.innerHTML='';return}
- r.innerHTML=`<div class="rs-h"><h2>${esc(b.consulta)}</h2><span>${(b.ofertas||[]).length} ofertas · do menor para o maior preço</span><button class="ico" data-act="busca-close" aria-label="Fechar pesquisa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>${offers(b,{})}<p class="disc">Preços de ${fdate(b.data)}. Confira na loja antes de comprar.</p>`;
+ r.innerHTML=`<div class="rs-h"><h2>${esc(b.consulta)}</h2><span>${(b.ofertas||[]).length} ofertas · do menor para o maior preço</span><button class="btn sm rs-del" data-act="busca-del" data-id="${esc(b.id)}">Excluir pesquisa</button><button class="ico" data-act="busca-close" aria-label="Fechar pesquisa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>${offers(b,{})}<p class="disc">Preços de ${fdate(b.data)}. Confira na loja antes de comprar.</p>`;
 }
 
 /* ---------- pesquisa de preços ---------- */
@@ -1030,6 +1035,8 @@ document.addEventListener('click',async e=>{
  else if(act==='sug'){$('#bq').value=b.dataset.q;buscar(b.dataset.q)}
  else if(act==='busca-open'){ui.busca=ui.busca===id?null:id;buscaView()}
  else if(act==='busca-close'){ui.busca=null;buscaView()}
+ else if(act==='busca-del'){if(!db||ro){toast('Não dá para excluir sem acesso de edição');return}
+  try{await db.doc('buscas/'+id).delete();D.buscas.delete(id);if(ui.busca===id)ui.busca=null;buscaView();toast('Pesquisa excluída')}catch{toast('Não deu para excluir')}}
  else if(act==='logout'){if(window.SITE){SITE.logout();return}try{sessionStorage.removeItem('compras-entrou')}catch{}$('#login').hidden=false}
  else if(act==='copy-tsv')copy(tsv(),'Copiado, cole numa planilha');
  else if(act==='toggle'){const o=D[c].get(id);if(o)save(c,id,{status:o.status===b.dataset.b?b.dataset.a:b.dataset.b})}
