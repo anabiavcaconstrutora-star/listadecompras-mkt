@@ -4,8 +4,10 @@
 //
 // Segredos opcionais:
 //   MODELO      → padrão "claude-haiku-5-5" (o mais barato)
-//   MAX_BUSCAS  → padrão 3 buscas na web por pesquisa
-//   MAX_PAGINAS → padrão 6 páginas de produto abertas para ler o preço
+//   MAX_BUSCAS  → padrão 2 buscas na web quando a IA é usada
+//   LER_PAGINAS / SEGUNDA_RODADA → "sim" para a IA ler páginas ou pesquisar 2 vezes (gasta mais)
+//   SERPER_API_KEY → chave do serper.dev. Com ela, a pesquisa usa o Google Shopping
+//                    (sem IA). A IA só é usada se o Google não trouxer nenhuma oferta.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -25,7 +27,7 @@ function montarPrompt(q: string, detalhe?: string, qtd?: number) {
   return `Você é um pesquisador de preços para compras de uma construtora no Brasil.
 Pesquise na internet AGORA ofertas à venda deste produto: "${q}".${detalhe ? `\nContexto: ${detalhe}.` : ""}${qtd ? `\nQuantidade necessária: ${qtd}.` : ""}
 Procure em lojas brasileiras: Mercado Livre, Shopee, Amazon Brasil, Magazine Luiza, Casas Bahia, Leroy Merlin, MadeiraMadeira, Mobly, Tok&Stok e outras. Inclua ofertas da Shopee sempre que achar.
-Traga de 5 a 10 ofertas diferentes do mesmo tipo de produto, de lojas ou anúncios diferentes.
+Traga de 10 a 15 ofertas diferentes do mesmo tipo de produto, de lojas ou anúncios diferentes. Pelo menos 10.
 
 MUITO IMPORTANTE sobre os links: cada link tem que abrir a PÁGINA DE UM PRODUTO (um anúncio só, onde dá para clicar em comprar).
 Nunca use link de página de busca, lista, categoria ou vitrine.
@@ -34,8 +36,7 @@ Errado: lista.mercadolivre.com.br/..., /busca/..., /s?k=..., /b?node=..., /categ
 Para achar páginas de produto, pesquise com termos como: ${q} site:produto.mercadolivre.com.br, ${q} site:shopee.com.br, ${q} amazon.com.br dp, ${q} magazineluiza.com.br p.
 Se para uma oferta você só achar página de busca, NÃO inclua essa oferta.
 
-O PREÇO é obrigatório em toda oferta. Se o preço não aparecer no resultado da busca, abra a página do produto com a ferramenta web_fetch para ler o preço.
-Se mesmo assim não achar o preço, NÃO inclua a oferta.
+O PREÇO é obrigatório em toda oferta. Se o preço não aparecer no resultado da busca, NÃO inclua a oferta.
 
 Para cada oferta: título curto do anúncio, nome da loja, preço à vista em reais (número, ex. 1299.9) e o link da página do produto (https).
 Em "obs" no máximo 4 palavras sobre o que vem (ex.: "inclui 4 cadeiras", "kit com 6"); vazio se não houver nada importante.
@@ -84,6 +85,45 @@ function ehProduto(url: unknown): boolean {
   return true; // lojas menores: aceita se não parece página de busca
 }
 
+// Preço em texto do Google ("R$ 1.299,90", "R$ 39,90/un") → número
+function numeroPreco(v: unknown): number | null {
+  if (typeof v === "number") return v > 0 ? v : null;
+  if (typeof v !== "string") return null;
+  const m = v.replace(/\s/g, "").match(/(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?/);
+  if (!m) return null;
+  const n = parseFloat(m[1].replace(/\./g, "") + (m[2] ? "." + m[2] : ""));
+  return n > 0 ? n : null;
+}
+
+// Pesquisa direto no Google Shopping pelo serper.dev (sem IA)
+async function googleShopping(q: string, chave: string) {
+  const resp = await fetch("https://google.serper.dev/shopping", {
+    method: "POST",
+    headers: { "X-API-KEY": chave, "Content-Type": "application/json" },
+    body: JSON.stringify({ q, gl: "br", hl: "pt-br", location: "Vitoria da Conquista, State of Bahia, Brazil" }),
+  });
+  const r = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    console.log("erro serper", resp.status, JSON.stringify(r).slice(0, 300));
+    return null;
+  }
+  const lista: any[] = Array.isArray(r?.shopping) ? r.shopping : [];
+  const vistos = new Set<string>();
+  const ofertas = lista
+    .map((o) => ({
+      titulo: String(o?.title ?? "").slice(0, 160),
+      loja: String(o?.source ?? "").slice(0, 60),
+      preco: numeroPreco(o?.price),
+      url: typeof o?.link === "string" && /^https:\/\//.test(o.link) ? o.link : "",
+      imagem: null,
+      obs: typeof o?.delivery === "string" ? o.delivery.slice(0, 40) : "",
+    }))
+    .filter((o) => o.titulo && o.url && o.preco != null && !vistos.has(o.url) && (vistos.add(o.url), true))
+    .sort((a, b) => (a.preco as number) - (b.preco as number))
+    .slice(0, 20);
+  return { ofertas, credits: r?.credits ?? null };
+}
+
 function lerOfertas(blocos: any[]): { ofertas: Record<string, unknown>[]; resumo: string } {
   const texto = blocos
     .filter((b) => b.type === "text")
@@ -122,15 +162,31 @@ Deno.serve(async (req) => {
     const detalhe = corpo?.detalhe ? String(corpo.detalhe).slice(0, 200) : undefined;
     const qtd = Number(corpo?.qtd) || undefined;
 
+    // 1º tenta o Google Shopping (rápido, sem IA)
+    const chaveSerper = Deno.env.get("SERPER_API_KEY");
+    if (chaveSerper) {
+      const g = await googleShopping(q, chaveSerper).catch((e) => { console.log("falha serper", String(e)); return null; });
+      if (g && g.ofertas.length >= 1) {
+        const lojas = new Set(g.ofertas.map((o) => o.loja)).size;
+        return json({
+          ofertas: g.ofertas,
+          resumo: `${g.ofertas.length} ofertas do Google Shopping em ${lojas} ${lojas === 1 ? "loja" : "lojas"}.`,
+          fonte: "google",
+          uso: { google: 1 },
+        });
+      }
+    }
+
+    // Reserva (só em último caso, quando o Google não trouxe nada): pesquisa com o Claude, no modo econômico
     const chave = Deno.env.get("ANTHROPIC_API_KEY");
     if (!chave) return json({ erro: "sem_chave" }, 500);
-    const maxBuscas = Number(Deno.env.get("MAX_BUSCAS") ?? 3);
+    const maxBuscas = Number(Deno.env.get("MAX_BUSCAS") ?? 2);
 
     // Uma rodada de conversa com o Claude (com continuação se a API pausar).
     // Sem "pensamento" (thinking): ele gastava o limite pensando e não escrevia a lista.
     const mensagens: any[] = [{ role: "user", content: montarPrompt(q, detalhe, qtd) }];
     const uso: Record<string, number> = { buscas: 0, paginas: 0, entrada: 0, saida: 0 };
-    let comFetch = true; // web_fetch: abre a página do produto para ler o preço
+    let comFetch = Deno.env.get("LER_PAGINAS") === "sim"; // web_fetch desligado: gasta muitos tokens
     async function rodada(buscas: number): Promise<{ blocos: any[]; parada: string } | Response> {
       const blocos: any[] = [];
       let parada = "";
@@ -144,7 +200,7 @@ Deno.serve(async (req) => {
           },
           body: JSON.stringify({
             model: Deno.env.get("MODELO") ?? "claude-haiku-5-5",
-            max_tokens: 4000,
+            max_tokens: 3000,
             thinking: { type: "disabled" },
             tools: [...(comFetch ? [{
               type: "web_fetch_20250910",
@@ -194,15 +250,15 @@ Deno.serve(async (req) => {
     let boas = todas.filter(boa);
     const descartadas = todas.filter((o) => !boa(o)).map((o) => String(o.url));
 
-    // Poucos links de produto: pede uma vez para achar as páginas dos produtos
-    if (boas.length < 4 && res.parada !== "max_tokens") {
+    // Menos de 10 ofertas boas: pede uma vez para completar
+    if (Deno.env.get("SEGUNDA_RODADA") === "sim" && boas.length < 10 && res.parada !== "max_tokens") {
       mensagens.push({
         role: "user",
         content: `Estas ofertas não servem porque o link não é de página de produto ou falta o preço: ${descartadas.slice(0, 10).join(" , ") || "(nenhuma oferta válida)"}.
-Pesquise de novo e traga ofertas com link da PÁGINA DO PRODUTO (anúncio único) e com o preço, como produto.mercadolivre.com.br/MLB-..., shopee.com.br/...-i.123.456, amazon.com.br/.../dp/..., magazineluiza.com.br/.../p/.... Use web_fetch para ler o preço na página se precisar.
+Já temos ${boas.length} ofertas boas; preciso de pelo menos 10. Pesquise de novo (outras lojas e outros anúncios) e traga mais ofertas com link da PÁGINA DO PRODUTO (anúncio único) e com o preço, como produto.mercadolivre.com.br/MLB-..., shopee.com.br/...-i.123.456, amazon.com.br/.../dp/..., magazineluiza.com.br/.../p/.... Use web_fetch para ler o preço na página se precisar.
 Responda SOMENTE com o JSON completo, no mesmo formato, com todas as ofertas boas (as que já tinham link de produto também).`,
       });
-      const res2 = await rodada(2);
+      const res2 = await rodada(3);
       if (res2 instanceof Response) return res2;
       const v2 = lerOfertas(res2.blocos);
       const boas2 = v2.ofertas.filter(boa);
@@ -217,8 +273,8 @@ Responda SOMENTE com o JSON completo, no mesmo formato, com todas as ofertas boa
       if (res.parada === "max_tokens") return json({ erro: "api", detalhe: "resposta cortada" }, 502);
     }
 
-    const ofertas = boas.slice(0, 10).map((o) => ({ ...o, imagem: null }));
-    return json({ ofertas, resumo, uso });
+    const ofertas = boas.slice(0, 20).map((o) => ({ ...o, imagem: null }));
+    return json({ ofertas, resumo, uso, fonte: "claude" });
   } catch (e) {
     return json({ erro: "falha", detalhe: String(e) }, 500);
   }
