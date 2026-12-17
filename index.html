@@ -750,7 +750,7 @@ async function pesquisar(q,ctx={}){
  const seen=new Set();
  const of=arr.map(o=>({titulo:String(o?.titulo??'').slice(0,160),loja:String(o?.loja??'').slice(0,60),preco:typeof o?.preco==='number'&&o.preco>0?Math.round(o.preco*100)/100:(typeof o?.preco==='string'&&parseFloat(o.preco.replace(/\./g,'').replace(',','.'))>0?parseFloat(o.preco.replace(/\./g,'').replace(',','.')):null),url:okLink(o?.url)?String(o.url).slice(0,800):'',imagem:okLink(o?.imagem)?String(o.imagem).slice(0,800):'',obs:String(o?.obs??'').slice(0,120)}))
   .filter(o=>o.titulo&&(o.url||o.preco!=null)&&!(o.url&&seen.has(o.url))&&(seen.add(o.url),true))
-  .sort((a,b)=>(a.preco??Infinity)-(b.preco??Infinity)).slice(0,10);
+  .sort((a,b)=>(a.preco??Infinity)-(b.preco??Infinity)).slice(0,20);
  return {ofertas:of,resumo:String(v?.resumo??'').slice(0,300)};
 }
 async function pesquisarClaude(q,ctx){
