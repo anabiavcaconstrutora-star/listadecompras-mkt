@@ -332,7 +332,7 @@ dialog::backdrop{background:rgba(16,24,40,.35)}
 .oc-i{position:relative}
 .oc .th.big{width:100%;height:140px;border-radius:10px}
 .drawer .oc .th.big{height:110px}
-.oc-t{position:absolute;left:8px;top:8px;background:var(--g);color:#050505;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.oc-t{align-self:flex-start;background:var(--g);color:#050505;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
 .oc-p{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-top:4px}
 .oc.best .oc-p{color:var(--acc)}
 .oc h4{font-size:14.5px;font-weight:400;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
@@ -719,7 +719,7 @@ function offers(c,ctx){
  const bi=of.findIndex(o=>typeof o.preco==='number');
  const sel=o=>ctx.item&&ctx.item.link&&o.url===ctx.item.link;
  return `<div class="og">${of.map((o,k)=>`<div class="oc${k===bi?' best':''}${sel(o)?' sel':''}"${o.obs?` title="${esc(o.obs)}"`:''}>
-  <div class="oc-i">${thumb(o,1)}${k===bi?'<span class="oc-t">Menor preço</span>':''}</div>
+  ${k===bi?'<span class="oc-t">Menor preço</span>':''}
   <b class="oc-p">${typeof o.preco==='number'?money(o.preco):'Ver preço'}</b>
   <h4>${esc(o.titulo)}</h4>
   <span class="oc-s">${esc(o.loja||'')}</span>
