@@ -69,7 +69,34 @@
    if(error){let code='falha';try{const j=await error.context.json();code=j.erro||code}catch{}throw {code}}
    if(data?.erro)throw {code:data.erro};
    return data;
-  }
+  },
+  // Fotos dos itens: ficam no Supabase Storage (bucket privado "fotos")
+  async enviarFoto(file){
+   const blob=await reduzir(file);
+   const path=`itens/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+   const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+   if(error)throw error;
+   return path;
+  },
+  async urlFoto(path){
+   if(urlsFoto[path]&&urlsFoto[path].ate>Date.now())return urlsFoto[path].url;
+   const {data,error}=await sb.storage.from('fotos').createSignedUrl(path,3600);
+   if(error)return '';
+   urlsFoto[path]={url:data.signedUrl,ate:Date.now()+3300000};
+   return data.signedUrl;
+  },
+  async apagarFoto(path){if(path)await sb.storage.from('fotos').remove([path])}
  };
+ const urlsFoto={};
+ // diminui a foto (no máximo 1600 px, JPEG) para enviar mais rápido e ocupar pouco espaço
+ async function reduzir(file){
+  try{
+   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+   const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+   return await new Promise((ok,er)=>c.toBlob(b=>b?ok(b):er(new Error('foto')),'image/jpeg',.82));
+  }catch{return file}
+ }
  sb.auth.onAuthStateChange((ev,s)=>{usuario=s?.user||usuario;if(ev==='PASSWORD_RECOVERY')telaLogin('senha')});
 })();
