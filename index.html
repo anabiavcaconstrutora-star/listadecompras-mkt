@@ -466,6 +466,52 @@ html[data-tema=escuro] .it{box-shadow:inset 0 0 0 1px #262626!important}
 .orc-ob{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);animation:rise .35s var(--ez)}
 .orc-ob .fld{flex:1;margin:0}
 @media(max-width:620px){.orc-i{grid-template-columns:44px minmax(0,1fr) auto;row-gap:6px}.orc-i .orc-q{grid-column:2}.orc-i strong{grid-column:3;grid-row:2;min-width:0}.orc-i>.ico{grid-row:1;grid-column:3}.orc-bar{bottom:12px}.orc-go{display:none}}
+
+/* calculadora flutuante */
+.calc{position:fixed;right:22px;bottom:22px;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+.calc>*{pointer-events:auto}
+.calc-fab{width:58px;height:58px;border-radius:50%;border:0;background:#0b0b0b;color:#39d248;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);cursor:pointer;transition:transform .35s var(--ez),background .25s,box-shadow .3s;animation:fabIn .6s var(--ez) .5s both}
+html[data-tema=escuro] .calc-fab{box-shadow:inset 0 0 0 1.5px #2a2a2a,0 10px 28px rgba(0,0,0,.5)}
+.calc-fab:hover{transform:translateY(-3px) scale(1.05)}
+.calc-fab:active{transform:scale(.93)}
+.calc-fab svg{grid-area:1/1;transition:transform .4s var(--ez),opacity .25s}
+.calc-fab .c-x{opacity:0;transform:rotate(-90deg) scale(.5)}
+.calc-fab.on{background:#39d248;color:#050505}
+.calc-fab.on .c-ic{opacity:0;transform:rotate(90deg) scale(.5)}
+.calc-fab.on .c-x{opacity:1;transform:none}
+@keyframes fabIn{from{opacity:0;transform:scale(.4) rotate(-30deg)}to{opacity:1;transform:none}}
+.calc-p{width:304px;background:#0b0b0b;color:#fff;border-radius:28px;padding:16px 16px 16px;box-shadow:0 24px 60px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.2);transform-origin:calc(100% - 29px) calc(100% + 41px)}
+html[data-tema=escuro] .calc-p{box-shadow:inset 0 0 0 1px #262626,0 24px 60px rgba(0,0,0,.6)}
+.calc-p.in{animation:calcIn .48s var(--ez) both}
+.calc-p.sai{animation:calcOut .26s cubic-bezier(.4,0,1,1) both}
+@keyframes calcIn{from{opacity:0;transform:scale(.35) translateY(30px);filter:blur(6px)}60%{filter:blur(0)}to{opacity:1;transform:none}}
+@keyframes calcOut{to{opacity:0;transform:scale(.5) translateY(24px);filter:blur(4px)}}
+.calc-p.in .kc{animation:kcIn .4s var(--ez) both;animation-delay:calc(.08s + var(--i)*14ms)}
+@keyframes kcIn{from{opacity:0;transform:translateY(10px) scale(.85)}}
+.calc-top{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#8a8a8a;padding:2px 4px 0}
+.calc-cp{border:0;background:#1c1c1c;color:#39d248;font:inherit;font-weight:600;border-radius:999px;padding:5px 12px;cursor:pointer;transition:background .2s}
+.calc-cp:hover{background:#262626}
+.calc-ex{min-height:20px;margin-top:14px;padding:0 6px;text-align:right;color:#8a8a8a;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;unicode-bidi:plaintext}
+.calc-v{padding:0 6px 14px;text-align:right;font-weight:700;font-size:38px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.calc-v.pop{animation:vPop .4s var(--ez)}
+.calc-v.erro{animation:treme .35s}
+@keyframes vPop{40%{color:#39d248;transform:scale(1.04)}}
+.calc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kc{height:58px;border:0;border-radius:18px;background:#1c1c1c;color:#fff;font:inherit;font-size:22px;font-weight:500;cursor:pointer;transition:background .18s,transform .18s var(--ez)}
+.kc:hover{background:#262626}
+.kc.bate{animation:bate .25s var(--ez)}
+@keyframes bate{40%{transform:scale(.9)}}
+.kc.fn{background:#2a2a2a;color:#d8d8d8;font-size:19px}
+.kc.fn:hover{background:#333}
+.kc.op{background:#132616;color:#39d248;font-size:26px}
+.kc.op:hover{background:#1a321e}
+.kc.eq{background:#39d248;color:#050505;font-size:26px;font-weight:700}
+.kc.eq:hover{background:#4ee05c}
+.kc.zero{grid-column:span 2;text-align:left;padding-left:24px}
+.kc:focus-visible,.calc-fab:focus-visible,.calc-cp:focus-visible{outline:2px solid #39d248;outline-offset:2px}
+body.orc-on .calc{bottom:96px}
+@media(max-width:620px){.calc{right:14px;bottom:14px}.calc-p{width:min(304px,calc(100vw - 28px))}.kc{height:54px}body.orc-on .calc{bottom:88px}}
+@media(prefers-reduced-motion:reduce){.calc-fab,.calc-p.in,.calc-p.sai,.calc-p.in .kc,.kc.bate,.calc-v.pop{animation:none}}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -799,6 +845,18 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
  <div class="dlg-b"><span class="sp"></span><button type="button" class="btn pri" id="cpX">Fechar</button></div>
 </div></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="calc" id="calc">
+ <div class="calc-p" id="calcP" role="dialog" aria-label="Calculadora" hidden>
+  <div class="calc-top"><span>Calculadora</span><button type="button" class="calc-cp" data-ck="copiar">Copiar</button></div>
+  <div class="calc-ex" id="calcEx">&nbsp;</div>
+  <div class="calc-v" id="calcV" aria-live="polite">0</div>
+  <div class="calc-g"><button type="button" class="kc fn" data-ck="limpar" style="--i:0" aria-label="Limpar">C</button><button type="button" class="kc fn" data-ck="apagar" style="--i:1" aria-label="Apagar">⌫</button><button type="button" class="kc fn" data-ck="%" style="--i:2" aria-label="Porcentagem">%</button><button type="button" class="kc op" data-ck="/" style="--i:3" aria-label="Dividir">÷</button><button type="button" class="kc " data-ck="7" style="--i:4" aria-label="7">7</button><button type="button" class="kc " data-ck="8" style="--i:5" aria-label="8">8</button><button type="button" class="kc " data-ck="9" style="--i:6" aria-label="9">9</button><button type="button" class="kc op" data-ck="*" style="--i:7" aria-label="Multiplicar">×</button><button type="button" class="kc " data-ck="4" style="--i:8" aria-label="4">4</button><button type="button" class="kc " data-ck="5" style="--i:9" aria-label="5">5</button><button type="button" class="kc " data-ck="6" style="--i:10" aria-label="6">6</button><button type="button" class="kc op" data-ck="-" style="--i:11" aria-label="Menos">−</button><button type="button" class="kc " data-ck="1" style="--i:12" aria-label="1">1</button><button type="button" class="kc " data-ck="2" style="--i:13" aria-label="2">2</button><button type="button" class="kc " data-ck="3" style="--i:14" aria-label="3">3</button><button type="button" class="kc op" data-ck="+" style="--i:15" aria-label="Mais">+</button><button type="button" class="kc zero" data-ck="0" style="--i:16" aria-label="0">0</button><button type="button" class="kc " data-ck="," style="--i:17" aria-label="Vírgula">,</button><button type="button" class="kc eq" data-ck="=" style="--i:18" aria-label="Igual">=</button></div>
+ </div>
+ <button type="button" class="calc-fab" id="calcB" aria-label="Abrir calculadora" aria-expanded="false" aria-controls="calcP">
+  <svg class="c-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+  <svg class="c-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+ </button>
+</div>
 <button class="orc-bar" id="orcBar" type="button" data-act="orc-ver" hidden><span class="orc-bi"></span><span class="orc-bt"><b id="orcN">0 itens</b><small>Orçamento em montagem</small></span><strong id="orcT">R$ 0,00</strong><span class="orc-go">Ver</span></button>
 <dialog id="orcD" class="modal orc-d"><div class="dlg">
  <div class="orc-h"><div><h3>Novo orçamento</h3><p id="orcS">Monte com os produtos do acervo</p></div><button type="button" class="ico" data-act="orc-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -1033,6 +1091,45 @@ async function orcAcao(act,id,b){
   for(const {a,q} of L){const id2=await save('itens',null,{produto:a.nome,obra:ob,qtd:q,status:'comprar',urgencia:'media',preco:typeof a.preco==='number'?a.preco:null,loja:a.fornecedor||'',link:a.link||'',detalhe:[a.tipo,a.tamanho,a.cor,a.design].filter(Boolean).join(' · '),motivo:orc.nome||'',fotos:Array.isArray(a.fotos)?a.fotos:[],tags:[]});if(id2)ok++}
   if(ok){toast(`${ok} ${ok===1?'item adicionado':'itens adicionados'} em ${obraNome(ob)}`);orc={nome:'',itens:{}};orcSalvar();orcDraw();const d=$('#orcD');try{d.close()}catch{d.removeAttribute('open')}render()}return}
 }
+/* ---------- calculadora flutuante ---------- */
+(()=>{
+ let ex='',fim=false;const P=$('#calcP'),B=$('#calcB'),V=$('#calcV'),E=$('#calcEx');
+ try{const g=localStorage.getItem('compras-calc');if(g)ex=g}catch{}
+ const ops='+-*/',ult=()=>ex.slice(-1);
+ function conta(t){let i=0;t=t.replace(/,/g,'.');
+  const num=()=>{if(t[i]==='-'){i++;return -num()}let a=i;while(i<t.length&&/[0-9.]/.test(t[i]))i++;if(a===i)throw 0;let n=parseFloat(t.slice(a,i));if(isNaN(n))throw 0;while(t[i]==='%'){n/=100;i++}return n};
+  const termo=()=>{let v=num();while(t[i]==='*'||t[i]==='/'){const o=t[i++],w=num();v=o==='*'?v*w:v/w}return v};
+  const tudo=()=>{let v=termo();while(t[i]==='+'||t[i]==='-'){const o=t[i++],w=termo();v=o==='+'?v+w:v-w}return v};
+  try{const v=tudo();return i===t.length&&isFinite(v)?v:NaN}catch{return NaN}}
+ const fmt=v=>Number.isNaN(v)?'':(Math.round(v*1e10)/1e10).toLocaleString('pt-BR',{maximumFractionDigits:8});
+ const mostra=t=>t.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−').replace(/(\d+)(?=(\d{3})+(?!\d))/g,'$1');
+ const enfeita=t=>t.replace(/\d+(?:,\d*)?/g,m=>{const[a,b]=m.split(',');return a.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(b!==undefined?','+b:'')});
+ function desenha(){let t=ex;while(t&&ops.includes(t.slice(-1)))t=t.slice(0,-1);
+  const v=t?conta(t):0,txt=fim?fmt(v):(ex?(/[+\-*/%]/.test(ex.replace(/^-/,''))?fmt(v):enfeita(ex)):'0');
+  E.innerHTML=ex&&!fim?esc(mostra(enfeita(ex))):(fim&&E.dataset.u?esc(E.dataset.u):'&nbsp;');
+  V.textContent=txt||'0';V.style.fontSize=(V.textContent.length>13?24:V.textContent.length>10?30:38)+'px';
+  try{localStorage.setItem('compras-calc',ex)}catch{}}
+ function tecla(k){
+  if(k==='limpar'){ex='';fim=false;E.dataset.u='';}
+  else if(k==='apagar'){if(fim){fim=false}else ex=ex.slice(0,-1)}
+  else if(k==='copiar'){let t=ex;while(t&&ops.includes(t.slice(-1)))t=t.slice(0,-1);const v=t?conta(t):0;copy(fmt(v)||'0','Valor copiado');return}
+  else if(k==='='){let t=ex;while(t&&ops.includes(t.slice(-1)))t=t.slice(0,-1);if(!t)return;const v=conta(t);if(Number.isNaN(v)){V.classList.remove('erro');void V.offsetWidth;V.classList.add('erro');return}
+   E.dataset.u=mostra(enfeita(t))+' =';ex=String(Math.round(v*1e10)/1e10).replace('.',',');fim=true;V.classList.remove('pop');void V.offsetWidth;V.classList.add('pop')}
+  else if(ops.includes(k)){fim=false;if(!ex){if(k==='-')ex='-';}else if(ops.includes(ult())){if(ex.length>1)ex=ex.slice(0,-1)+k}else ex+=k}
+  else if(k==='%'){fim=false;if(/[0-9%]/.test(ult()))ex+='%'}
+  else if(k===','){if(fim){ex='';fim=false}const m=ex.match(/[0-9,]*$/)[0];if(!m.includes(','))ex+=m?',':'0,'}
+  else if(/^[0-9]$/.test(k)){if(fim){ex='';fim=false}if(ult()==='%')ex+='*';const m=ex.match(/[0-9,]*$/)[0];if(m==='0')ex=ex.slice(0,-1);if(ex.length<40)ex+=k}
+  desenha()}
+ function abrir(){clearTimeout(P._t);P.hidden=false;P.classList.remove('sai');void P.offsetWidth;P.classList.add('in');B.classList.add('on');B.setAttribute('aria-expanded','true');B.setAttribute('aria-label','Fechar calculadora');desenha()}
+ function fechar(){P.classList.remove('in');P.classList.add('sai');B.classList.remove('on');B.setAttribute('aria-expanded','false');B.setAttribute('aria-label','Abrir calculadora');P._t=setTimeout(()=>{P.hidden=true;P.classList.remove('sai')},260)}
+ B.addEventListener('click',()=>P.hidden||P.classList.contains('sai')?abrir():fechar());
+ P.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;b.classList.remove('bate');void b.offsetWidth;b.classList.add('bate');tecla(b.dataset.ck)});
+ document.addEventListener('keydown',e=>{if(P.hidden||P.classList.contains('sai')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)||document.querySelector('dialog[open]'))return;
+  const m={Enter:'=','=':'=',Backspace:'apagar',Delete:'limpar',Escape:'fechar',c:'limpar',C:'limpar','.':',',',':',',x:'*',X:'*'};
+  let k=m[e.key]??e.key;if(k==='fechar'){fechar();B.focus();e.preventDefault();return}
+  if(/^[0-9]$/.test(k)||'+-*/%'.includes(k)&&k.length===1||['=','apagar','limpar',','].includes(k)){e.preventDefault();tecla(k);const b=P.querySelector(`.kc[data-ck="${CSS.escape(k)}"]`);if(b){b.classList.remove('bate');void b.offsetWidth;b.classList.add('bate')}}});
+})();
 const soDig=t=>String(t||'').replace(/\D/g,'');
 function zap(t){let d=soDig(t);if(!d)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d}
 function fornHtml(arr){
