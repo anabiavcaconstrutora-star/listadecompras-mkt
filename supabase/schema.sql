@@ -53,3 +53,11 @@ do $$ begin
   alter publication supabase_realtime add table public.registros;
 exception when duplicate_object then null;
 end $$;
+
+-- Fotos dos itens (bucket privado; só usuários logados veem, enviam e apagam)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fotos', 'fotos', false, 10485760, array['image/jpeg','image/png','image/webp','image/heic'])
+on conflict (id) do nothing;
+create policy "fotos: ler" on storage.objects for select to authenticated using (bucket_id = 'fotos');
+create policy "fotos: enviar" on storage.objects for insert to authenticated with check (bucket_id = 'fotos');
+create policy "fotos: apagar" on storage.objects for delete to authenticated using (bucket_id = 'fotos');
