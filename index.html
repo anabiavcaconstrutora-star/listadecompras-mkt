@@ -362,6 +362,26 @@ dialog::backdrop{background:rgba(16,24,40,.35)}
 html[data-tema=escuro] .it{box-shadow:inset 0 0 0 1px var(--line)}
 html[data-tema=escuro] .it-ic{box-shadow:inset 0 0 0 1.5px #3a3a3a}
 @media(max-width:620px){.ios-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.it{padding:12px 13px 14px;border-radius:18px}.it-n{font-size:26px}.it b{font-size:15px}}
+
+/* abrir o formulário do item com movimento */
+@keyframes slide{from{transform:translateX(104%)}to{transform:none}}
+@keyframes slideOut{to{transform:translateX(104%)}}
+.drawer[open]{animation:slide .55s var(--ez)}
+.drawer.sai{animation:slideOut .3s cubic-bezier(.4,0,1,1) forwards}
+.drawer.sai::backdrop{animation:fade .3s reverse forwards}
+.drawer[open] .dh,.drawer[open] .ds,.drawer[open] #iflds>*,.drawer[open] .dlg-b,.modal[open] #flds>*,.modal[open] .dlg-b{animation:rise .5s var(--ez) both}
+.drawer[open] .dh{animation-delay:.12s}
+.drawer[open] .ds:nth-of-type(2){animation-delay:.16s}.drawer[open] .ds:nth-of-type(3){animation-delay:.2s}.drawer[open] .ds:nth-of-type(4){animation-delay:.22s}
+.drawer[open] #iflds>*:nth-child(1),.modal[open] #flds>*:nth-child(1){animation-delay:.24s}
+.drawer[open] #iflds>*:nth-child(2),.modal[open] #flds>*:nth-child(2){animation-delay:.28s}
+.drawer[open] #iflds>*:nth-child(3),.modal[open] #flds>*:nth-child(3){animation-delay:.32s}
+.drawer[open] #iflds>*:nth-child(4),.modal[open] #flds>*:nth-child(4){animation-delay:.36s}
+.drawer[open] #iflds>*:nth-child(5),.modal[open] #flds>*:nth-child(5){animation-delay:.4s}
+.drawer[open] #iflds>*:nth-child(6),.modal[open] #flds>*:nth-child(6){animation-delay:.44s}
+.drawer[open] #iflds>*:nth-child(7),.modal[open] #flds>*:nth-child(7){animation-delay:.48s}
+.drawer[open] #iflds>*:nth-child(n+8),.modal[open] #flds>*:nth-child(n+8){animation-delay:.52s}
+.drawer[open] .dlg-b,.modal[open] .dlg-b{animation-delay:.56s}
+.drawer input:focus,.drawer select:focus,.drawer textarea:focus,.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--g);box-shadow:0 0 0 4px rgba(57,210,72,.15);outline:none;transition:border-color .2s,box-shadow .2s}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -1117,7 +1137,7 @@ function openItem(id,preset={}){
  $('#iflds').innerHTML=`${fs.produto}<div class="two">${fs.obra}${fs.detalhe}</div><div class="two">${fs.qtd}${fs.naObra}</div><div class="two">${fs.urgencia}${fs.status}</div><div class="two">${fs.preco}${fs.loja}</div><div class="two">${fs.link}${fs.telefone}</div>${fs.motivo}${fs.pendencia}${fotosHtml()}`;
  fotosAbrir('itens',id||null,it.fotos);
  $('#idel').hidden=!id;$('#idel').textContent='Excluir';
- const d=$('#drw');try{d.showModal()}catch{d.setAttribute('open','')}
+ const d=$('#drw');d.classList.remove('sai');try{d.showModal()}catch{d.setAttribute('open','')}
  drwTags=[...tagsOf(it)];drawTags();
  drawQuotes();
 }
@@ -1162,7 +1182,10 @@ document.addEventListener('click',e=>{
  if(x){foto.arr.splice(+x.dataset.fx,1);drawFotos();gravarFotos();return}
  const img=e.target.closest('.ft img');if(img?.src)window.open(img.src,'_blank','noopener');
 });
-function closeDrw(){const d=$('#drw');try{d.close()}catch{d.removeAttribute('open')}drwId=null;addFrom=null}
+function closeDrw(){const d=$('#drw');drwId=null;addFrom=null;
+ const fim=()=>{if(d.open&&!d.classList.contains('sai')&&drwId)return;d.classList.remove('sai');try{d.close()}catch{d.removeAttribute('open')}};
+ if(!d.open||matchMedia('(prefers-reduced-motion: reduce)').matches){fim();return}
+ d.classList.add('sai');setTimeout(fim,290)}
 $('#ifm').addEventListener('submit',async e=>{
  e.preventDefault();
  const data=readFields(IF);if(!data)return;
