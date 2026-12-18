@@ -28,18 +28,24 @@
  window.claude={use:async n=>n==='db'?DB:n==='user'?{me:async()=>({name:usuario?.user_metadata?.nome||usuario?.email||''})}:null};
 
  const tipoLink=(location.hash.match(/type=(invite|recovery)/)||[])[1]||null;
+ const SVGI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+ const I_MAIL=SVGI('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>'),I_LOCK=SVGI('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>');
+ const I_EYE=SVGI('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),I_EYEX=SVGI('<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
+ const I_BAG=SVGI('<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>'),SETA=SVGI('<path d="M5 12h14M13 6l6 6-6 6"/>');
+ const campo=(id,rot,tipo,ac,ic,extra='')=>`<label class="fld"><span>${rot}</span><span class="lg-in">${ic}<input id="${id}" type="${tipo}" autocomplete="${ac}" ${extra} required>${tipo==='password'?`<button type="button" class="lg-olho" data-olho="${id}" aria-label="Mostrar senha">${I_EYE}</button>`:''}</span></label>`;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-olho]');if(!b)return;const i=document.getElementById(b.dataset.olho);const ver=i.type==='password';i.type=ver?'text':'password';b.innerHTML=ver?I_EYEX:I_EYE;b.setAttribute('aria-label',ver?'Esconder senha':'Mostrar senha')});
+ function erroLogin(t){const f=$('#lform');$('#lgE').textContent=t;f.classList.remove('erro');void f.offsetWidth;f.classList.add('erro');carregando(false)}
+ function carregando(on){const b=$('#lform .pri');if(b)b.classList.toggle('carregando',on)}
  function telaLogin(modo,msg){
   const f=$('#lform');$('#login').hidden=false;
   if(modo==='senha'){
-   f.innerHTML=`<h1>Crie sua senha</h1><p>Escolha uma senha para entrar no app.</p>
-   <label class="fld" style="margin-top:22px"><span>Nova senha</span><input id="lgP1" type="password" autocomplete="new-password" minlength="8" required></label>
-   <label class="fld"><span>Repita a senha</span><input id="lgP2" type="password" autocomplete="new-password" minlength="8" required></label>
-   <p class="lg-e" id="lgE" role="alert"></p><button class="btn pri" type="submit">Salvar senha e entrar</button>`;
+   f.innerHTML=`<div class="lg-ico">${I_LOCK}</div><h1>Crie sua senha</h1><p>Escolha uma senha para entrar no app.</p>
+   <div style="margin-top:22px">${campo('lgP1','Nova senha','password','new-password',I_LOCK,'minlength="8"')}${campo('lgP2','Repita a senha','password','new-password',I_LOCK,'minlength="8"')}</div>
+   <p class="lg-e" id="lgE" role="alert"></p><button class="btn pri" type="submit">Salvar senha e entrar <span class="seta">${SETA}</span></button>`;
   }else{
-   f.innerHTML=`<h1>Entrar</h1><p>Lista de compras das obras · marketing VCA</p>
-   <label class="fld" style="margin-top:22px"><span>E-mail</span><input id="lgM" type="email" autocomplete="username" required></label>
-   <label class="fld"><span>Senha</span><input id="lgS" type="password" autocomplete="current-password" required></label>
-   <p class="lg-e" id="lgE" role="alert">${msg||''}</p><button class="btn pri" type="submit">Entrar</button>
+   f.innerHTML=`<div class="lg-ico">${I_BAG}</div><h1>Entrar</h1><p>Lista de compras das obras · marketing VCA</p>
+   <div style="margin-top:22px">${campo('lgM','E-mail','email','username',I_MAIL,'inputmode="email"')}${campo('lgS','Senha','password','current-password',I_LOCK)}</div>
+   <p class="lg-e" id="lgE" role="alert">${msg||''}</p><button class="btn pri" type="submit">Entrar <span class="seta">${SETA}</span></button>
    <button type="button" class="lg-x" id="lgR">Esqueci minha senha</button>`;
    $('#lgR').onclick=async()=>{const m=$('#lgM').value.trim();if(!m){$('#lgE').textContent='Digite seu e-mail acima primeiro.';return}
     await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});$('#lgE').textContent='Se o e-mail estiver cadastrado, chega um link para criar uma nova senha.'};
@@ -48,14 +54,20 @@
  }
  $('#lform').addEventListener('submit',async e=>{
   e.preventDefault();const f=$('#lform'),er=$('#lgE');er.textContent='';
-  if(f.dataset.modo==='senha'){const a=$('#lgP1').value,b=$('#lgP2').value;if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não são iguais.';return}
-   const {error}=await sb.auth.updateUser({password:a});if(error){er.textContent='Não deu para salvar a senha. Abra o link do e-mail de novo.';return}
+  if(f.dataset.modo==='senha'){const a=$('#lgP1').value,b=$('#lgP2').value;if(a.length<8){erroLogin('Use pelo menos 8 caracteres.');return}if(a!==b){erroLogin('As senhas não são iguais.');return}
+   carregando(true);const {error}=await sb.auth.updateUser({password:a});if(error){erroLogin('Não deu para salvar a senha. Abra o link do e-mail de novo.');return}
    history.replaceState(null,'',location.pathname);entrou();return}
+  carregando(true);
   const {data,error}=await sb.auth.signInWithPassword({email:$('#lgM').value.trim(),password:$('#lgS').value});
-  if(error){er.textContent='E-mail ou senha incorretos.';return}
+  if(error){erroLogin('E-mail ou senha incorretos.');return}
   usuario=data.user;entrou();
  },true);
- function entrou(){$('#login').hidden=true;ok();try{window.__aoEntrar&&window.__aoEntrar()}catch{}}
+ function entrou(){
+  const l=$('#login');ok();
+  const fim=()=>{l.hidden=true;l.classList.remove('sai');carregando(false);try{window.__aoEntrar&&window.__aoEntrar()}catch{}};
+  if(l.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){fim();return}
+  l.classList.add('sai');setTimeout(fim,430);
+ }
  window.SITE={
   async initLogin(){
    const {data:{session}}=await sb.auth.getSession();usuario=session?.user||null;
