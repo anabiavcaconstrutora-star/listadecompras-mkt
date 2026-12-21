@@ -512,6 +512,34 @@ html[data-tema=escuro] .calc-p{box-shadow:inset 0 0 0 1px #262626,0 24px 60px rg
 body.orc-on .calc{bottom:96px}
 @media(max-width:620px){.calc{right:14px;bottom:14px}.calc-p{width:min(304px,calc(100vw - 28px))}.kc{height:54px}body.orc-on .calc{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.calc-fab,.calc-p.in,.calc-p.sai,.calc-p.in .kc,.kc.bate,.calc-v.pop{animation:none}}
+
+/* excluir categoria */
+.it-w{position:relative;display:grid;animation:rise .5s var(--ez) both;animation-delay:var(--d,0ms)}
+.it-w>.it{animation:none}
+.it-del{position:absolute;right:12px;top:12px;width:36px;height:36px;border:0;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#d8d8d8;cursor:pointer;opacity:0;transform:translateY(6px) scale(.85);transition:opacity .25s,transform .3s var(--ez),background .2s,color .2s}
+.it-del svg{width:18px;height:18px}
+.it-w:hover .it-del,.it-del:focus-visible{opacity:1;transform:none}
+.it-del:hover{background:#e5252a;color:#fff}
+.it-del:active{transform:scale(.9)}
+.it-w:hover>.it{transform:translateY(-4px)}
+.it-w:hover>.it::after{transform:scale(1.6);opacity:.14}
+.it-w:hover>.it .it-ic{transform:rotate(-10deg) scale(1.08)}
+.it-w:hover .it-del{transform:translateY(-4px)}
+.it .it-n{transition:opacity .2s,transform .3s var(--ez)}
+.it-w:hover>.it .it-n{opacity:0;transform:translateY(-8px) scale(.8)}
+@media(hover:none){.it-del{opacity:1;transform:none;width:32px;height:32px;top:auto;right:10px;bottom:10px}.it-w>.it small{padding-right:34px}.it-w:hover>.it .it-n{opacity:1;transform:none}}
+.dcat{width:min(400px,calc(100% - 32px))!important}
+.dcat .dlg{text-align:center;padding-top:26px}
+.dcat-ic{width:56px;height:56px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:#fdecec;color:#d92d20;animation:pop .45s var(--ez)}
+html[data-tema=escuro] .dcat-ic{background:#3a1514;color:#ff6b61}
+.dcat h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.dcat p{color:var(--mute);font-size:15px;line-height:1.45}
+.dcat p b{color:var(--ink)}
+.dcat-a{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.dcat-a .btn{justify-content:center}
+.dcat-sim{background:#d92d20!important;color:#fff!important;border-color:#d92d20!important}
+.dcat-sim:hover{background:#b42318!important}
+.dcat-sim:disabled{opacity:.7}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -858,6 +886,11 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
  </button>
 </div>
 <button class="orc-bar" id="orcBar" type="button" data-act="orc-ver" hidden><span class="orc-bi"></span><span class="orc-bt"><b id="orcN">0 itens</b><small>Orçamento em montagem</small></span><strong id="orcT">R$ 0,00</strong><span class="orc-go">Ver</span></button>
+<dialog id="dcat" class="modal dcat"><div class="dlg">
+ <span class="dcat-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12.2a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/><path d="M9 7V4.5h6V7"/></svg></span>
+ <h3 id="dcatT">Excluir categoria?</h3><p id="dcatP"></p>
+ <div class="dcat-a"><button type="button" class="btn" data-act="cat-nao">Cancelar</button><button type="button" class="btn dcat-sim" data-act="cat-sim">Excluir</button></div>
+</div></dialog>
 <dialog id="orcD" class="modal orc-d"><div class="dlg">
  <div class="orc-h"><div><h3>Novo orçamento</h3><p id="orcS">Monte com os produtos do acervo</p></div><button type="button" class="ico" data-act="orc-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
  <label class="fld"><span>Nome do orçamento</span><input id="orcNome" placeholder="Ex.: Kit de entrega Bem Viver"></label>
@@ -974,7 +1007,7 @@ function obrasView(){
   $('#oTitle').textContent=ui.acat!=='all'?ui.acat:'Acervo';
   {const vs=its.map(subAc).filter(Boolean),fx=vs.length?(Math.min(...vs)===Math.max(...vs)?money(vs[0]):`de ${money(Math.min(...vs))} a ${money(Math.max(...vs))}`):'';
   $('#oSub').textContent=ui.acat!=='all'?`${its.length} ${its.length===1?'produto':'produtos'}${fx?' · '+fx:''}`:'Catálogo de cada categoria: tipos, tamanhos, cores, design, valores e fotos'}
-  $('#oActs').innerHTML=ui.acat!=='all'?`<button class="btn" data-act="acat" data-f="all">← Categorias</button>${catDoc(ui.acat)?`<button class="btn" data-act="edit" data-c="categorias" data-id="${esc(catDoc(ui.acat).id)}">Editar categoria</button>`:''}<button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`:`<button class="btn" data-act="new" data-c="categorias">+ Categoria</button><button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`;
+  $('#oActs').innerHTML=ui.acat!=='all'?`<button class="btn" data-act="acat" data-f="all">← Categorias</button><button class="btn danger ghost" data-act="cat-del" data-f="${esc(ui.acat)}">Excluir categoria</button>${catDoc(ui.acat)?`<button class="btn" data-act="edit" data-c="categorias" data-id="${esc(catDoc(ui.acat).id)}">Editar categoria</button>`:''}<button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`:`<button class="btn" data-act="new" data-c="categorias">+ Categoria</button><button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`;
   $('#q').placeholder=ui.acat!=='all'?'Buscar por nome, tipo, tamanho ou cor':'Buscar produto em todas as categorias';
   {const tipos=[...new Set(its.map(a=>String(a.tipo||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(ui.atipo!=='all'&&!tipos.includes(ui.atipo))ui.atipo='all';
   $('#kpis').innerHTML=emCat&&tipos.length>1?`<div class="chips-f"><button class="chf${ui.atipo==='all'?' on':''}" data-act="atipo" data-f="all">Todos</button>${tipos.map(t=>`<button class="chf${ui.atipo===t?' on':''}" data-act="atipo" data-f="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
@@ -1038,15 +1071,15 @@ function clientesHtml(cls){
 const subAc=a=>typeof a.preco==='number'&&a.preco>0?a.preco:0;
 const DEFCAT=['Outdoor','Caixas VCA','Equipamento de obra','Rádio'];
 const catDe=a=>String(a.categoria||'').trim()||'Sem categoria';
-const catDoc=n=>list('categorias').find(c=>String(c.nome||'').trim()===n);
-function catsAcervo(){const extra=[...list('categorias').map(c=>String(c.nome||'').trim()),...list('acervo').map(catDe)].filter(c=>c&&!DEFCAT.includes(c));return [...DEFCAT,...[...new Set(extra)].sort((a,b)=>a.localeCompare(b,'pt-BR'))]}
+const catDoc=n=>list('categorias').find(c=>!c.oculta&&String(c.nome||'').trim()===n);
+function catsAcervo(){const cs=list('categorias'),vivas=new Set([...cs.filter(c=>!c.oculta).map(c=>String(c.nome||'').trim()),...list('acervo').map(catDe)].filter(Boolean)),ocultas=new Set(cs.filter(c=>c.oculta).map(c=>String(c.nome||'').trim()).filter(n=>!vivas.has(n)));return [...DEFCAT.filter(c=>!ocultas.has(c)),...[...vivas].filter(c=>!DEFCAT.includes(c)).sort((a,b)=>a.localeCompare(b,'pt-BR'))]}
 const SB=p=>`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const CATIC={'Outdoor':SB('<rect x="3" y="4" width="18" height="10" rx="1.5"/><path d="M8 14v6M16 14v6M6 20h12"/>'),'Caixas VCA':SB('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>'),'Equipamento de obra':SB('<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19v2.5h-19z"/><path d="M10 7.5V5h4v2.5"/>'),'Rádio':SB('<rect x="6" y="7" width="12" height="14" rx="2.5"/><path d="M9 7V2.5M9.5 11h5M9.5 14h5"/><circle cx="12" cy="18" r="1"/>')};
 const BAGIC=SB('<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>');
 function sacolasHtml(arr,cats){
  const cores=['#0b0b0b','#2fb344','#1f6b30','#6b7068','#128a7a','#3a3f37'];
  return `<div class="ios-grid">${cats.map((c,k)=>{const its=arr.filter(a=>catDe(a)===c),tots=its.map(subAc).filter(x=>x>0),min=tots.length?Math.min(...tots):0;
-  return `<button class="it" data-act="acat" data-f="${esc(c)}" style="--c:${cores[k%cores.length]};--d:${k*40}ms"><span class="it-ic">${CATIC[c]||BAGIC}</span><span class="it-n">${its.length}</span><b>${esc(c)}</b><small>${its.length?`${its.length} ${its.length===1?'produto':'produtos'}${min?' · a partir de '+money(min):''}`:'vazio'}</small></button>`}).join('')}
+  return `<div class="it-w" style="--d:${k*40}ms"><button class="it" data-act="acat" data-f="${esc(c)}" style="--c:${cores[k%cores.length]};--d:${k*40}ms"><span class="it-ic">${CATIC[c]||BAGIC}</span><span class="it-n">${its.length}</span><b>${esc(c)}</b><small>${its.length?`${its.length} ${its.length===1?'produto':'produtos'}${min?' · a partir de '+money(min):''}`:'vazio'}</small></button><button type="button" class="it-del" data-act="cat-del" data-f="${esc(c)}" aria-label="Excluir a categoria ${esc(c)}" title="Excluir categoria">${SB('<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12.2a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/><path d="M9 7V4.5h6V7"/>')}</button></div>`}).join('')}
  <button class="it it-novo" data-act="new" data-c="categorias" style="--d:${cats.length*40}ms"><span class="it-ic">${SB('<path d="M12 5v14M5 12h14"/>')}</span><span class="it-n"></span><b>Nova categoria</b><small>Toque para criar</small></button></div>`;
 }
 const CORES={preto:'#111',preta:'#111',branco:'#fff',branca:'#fff',verde:'#39d248','verde vca':'#39d248',vermelho:'#e5252a',vermelha:'#e5252a',azul:'#2f5bea',amarelo:'#f5c518',amarela:'#f5c518',cinza:'#8b8f88',marrom:'#7a4b2a',kraft:'#c39a6b',laranja:'#f57c1f',rosa:'#f06ba8',roxo:'#7c3aed',roxa:'#7c3aed',dourado:'#c9a23f',dourada:'#c9a23f',prata:'#c0c4c8',bege:'#e8d9bd',transparente:'transparent',natural:'#d9c4a0',madeira:'#a0703c'};
@@ -1570,6 +1603,17 @@ document.addEventListener('click',async e=>{
  else if(act==='acat'){ui.acat=b.dataset.f;ui.atipo='all';obrasView();animaTela&&(ultimaTela='',animaTela())}
  else if(act==='atipo'){ui.atipo=b.dataset.f;obrasView()}
  else if(act.startsWith('orc-'))orcAcao(act,id,b);
+ else if(act==='cat-del'){if(!db||ro){toast('Não dá para excluir sem acesso de edição');return}const n=b.dataset.f,q=list('acervo').filter(a=>catDe(a)===n).length,d=$('#dcat');d.dataset.f=n;
+  $('#dcatT').textContent=`Excluir “${n}”?`;$('#dcatP').innerHTML=q?`A categoria e <b>${q} ${q===1?'produto':'produtos'}</b> dela saem do acervo. Isso não pode ser desfeito.`:'A categoria está vazia e vai sair do acervo.';
+  $('#dcat .dcat-sim').textContent=q?`Excluir ${q===1?'categoria e produto':'tudo'}`:'Excluir categoria';$('#dcat .dcat-sim').disabled=false;try{d.showModal()}catch{d.setAttribute('open','')}}
+ else if(act==='cat-nao'){const d=$('#dcat');try{d.close()}catch{d.removeAttribute('open')}}
+ else if(act==='cat-sim'){const d=$('#dcat'),n=d.dataset.f;if(!n)return;b.disabled=true;b.textContent='Excluindo…';let falhou=0;
+  for(const a of list('acervo').filter(a=>catDe(a)===n)){try{await db.doc('acervo/'+a.id).delete();delete orc.itens[a.id]}catch{falhou++}}
+  for(const c of list('categorias').filter(c=>String(c.nome||'').trim()===n)){try{await db.doc('categorias/'+c.id).delete()}catch{falhou++}}
+  if(DEFCAT.includes(n))await save('categorias',null,{nome:n,oculta:true});
+  orcSalvar();try{d.close()}catch{d.removeAttribute('open')}
+  if(ui.acat===n){ui.acat='all';ui.atipo='all'}
+  toast(falhou?'Parte não foi excluída, tente de novo':`Categoria “${n}” excluída`);render()}
  else if(act==='ac-add'){const a=D.acervo.get(id);if(a)openItem(null,{produto:a.nome,qtd:1,preco:typeof a.preco==='number'?a.preco:null,loja:a.fornecedor||'',link:a.link||'',detalhe:[a.tipo,a.tamanho,a.cor,a.design].filter(Boolean).join(' · '),fotos:Array.isArray(a.fotos)?a.fotos:[],obra:obras()[0]?.id})}
  else if(act==='rel'){ui.view='relatorio';ui.rel=id;setHash();render();scrollTo({top:0})}
  else if(act==='theme'){const t=b.dataset.t;try{localStorage.setItem('compras-tema',t)}catch{}aplicaTema();nav()}
