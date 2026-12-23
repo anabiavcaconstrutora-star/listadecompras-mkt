@@ -644,6 +644,10 @@ html[data-tema=escuro] .ax-x:hover,html[data-tema=escuro] .ax-x.armed{background
 .loc-novo{display:flex;gap:8px;margin-top:12px}
 .loc-novo input{flex:1;min-width:0;min-height:42px;border:1.5px dashed var(--line);border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
 .loc-novo input:focus{outline:none;border-color:#39d248;border-style:solid;background:var(--card)}
+
+.esp-trazer.in,.esp-enviar.in{animation:rise .35s var(--ez)}
+.esp-enviar[hidden],.esp-trazer[hidden]{display:none}
+.esp-dir{margin-bottom:12px}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -997,9 +1001,11 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
 </div></dialog>
 <dialog id="espD" class="modal esp-d"><div class="dlg">
  <div class="orc-h"><div><h3 id="espT">Espelhar obra</h3><p id="espS"></p></div><button type="button" class="ico" data-act="esp-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
- <div class="esp-seg" role="tablist" aria-label="Para onde copiar"><button type="button" role="tab" data-act="esp-modo" data-m="nova" class="on">Nova obra</button><button type="button" role="tab" data-act="esp-modo" data-m="existe">Obra que já existe</button><i></i></div>
+ <div class="esp-seg esp-dir" id="espSegD" role="tablist" aria-label="Sentido da cópia"><button type="button" role="tab" data-act="esp-dir" data-m="enviar" class="on">Copiar desta obra</button><button type="button" role="tab" data-act="esp-dir" data-m="trazer">Trazer de outra obra</button><i></i></div>
+ <div class="esp-m esp-trazer" hidden><label class="fld"><span>Trazer os itens de</span><select id="espOrig"></select></label></div>
+ <div class="esp-enviar"><div class="esp-seg" id="espSegM" role="tablist" aria-label="Para onde copiar"><button type="button" role="tab" data-act="esp-modo" data-m="nova" class="on">Nova obra</button><button type="button" role="tab" data-act="esp-modo" data-m="existe">Obra que já existe</button><i></i></div>
  <div class="esp-m" data-m="nova"><label class="fld"><span>Nome da nova obra</span><input id="espNome" placeholder="Ex.: Top 2" autocomplete="off"></label><p class="esp-av" id="espAv" hidden>Já existe uma obra com esse nome. Escolha outro para não ficar repetido.</p></div>
- <div class="esp-m" data-m="existe" hidden><label class="fld"><span>Copiar para</span><select id="espDest"></select></label></div>
+ <div class="esp-m" data-m="existe" hidden><label class="fld"><span>Copiar para</span><select id="espDest"></select></label></div></div>
  <label class="esp-op"><input type="checkbox" id="espComp" checked><span>Incluir itens já comprados ou entregues</span></label>
  <label class="esp-op" id="espDupL"><input type="checkbox" id="espDup" checked><span>Pular itens que já estão na obra de destino</span></label>
  <div class="esp-res"><b id="espN">0</b><span id="espR">itens vão ser copiados como “A comprar”</span></div>
@@ -1296,27 +1302,38 @@ document.addEventListener('input',e=>{const i=e.target;if(!(i instanceof HTMLInp
 function itTot(){const o=$('#itTot');if(!o)return;const q=parseFloat(String($('#f_qtd')?.value||'').replace(',','.'))||0,p=parseFloat(String($('#f_preco')?.value||'').replace(',','.'))||0,t=q*p;const novo=t?money(t):'R$ 0,00';if(o.textContent!==novo){o.textContent=novo;o.classList.remove('bump');void o.offsetWidth;o.classList.add('bump')}o.closest('.tot-f').classList.toggle('vazio',!t)}
 document.addEventListener('input',e=>{if(e.target.id==='f_qtd'||e.target.id==='f_preco')itTot()});
 /* ---------- espelhar uma obra em outra ---------- */
-let esp={de:null,modo:'nova'};
+let esp={de:null,modo:'nova',dir:'enviar'};
 const nomeUsado=(n,fora)=>{const k=norm(n).trim();return !!k&&(obras().some(o=>o.id!==fora&&norm(o.nome).trim()===k)||k===norm(MKO.nome))};
 const itensDe=id=>list('itens').filter(i=>i.obra===id);
-function espConta(){const d=$('#espD');if(!d)return [];const comp=$('#espComp').checked,dup=$('#espDup').checked&&esp.modo==='existe',dest=$('#espDest').value;
+const espOrigem=()=>esp.dir==='trazer'?$('#espOrig').value:esp.de;
+const espDestino=()=>esp.dir==='trazer'?esp.de:(esp.modo==='existe'?$('#espDest').value:'');
+function espConta(){const d=$('#espD');if(!d)return [];const comp=$('#espComp').checked,dest=espDestino(),dup=$('#espDup').checked&&!!dest;
  const ja=new Set(dup?itensDe(dest).map(i=>norm(i.produto).trim()):[]);
- const v=itensDe(esp.de).filter(i=>(comp||!(i.status==='comprado'||i.status==='entregue'))&&!ja.has(norm(i.produto).trim()));
+ const v=itensDe(espOrigem()||'').filter(i=>(comp||!(i.status==='comprado'||i.status==='entregue'))&&!ja.has(norm(i.produto).trim()));
  const n=$('#espN');if(n.textContent!==String(v.length)){n.textContent=v.length;n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}
  $('#espR').textContent=v.length===1?'item vai ser copiado como “A comprar”':'itens vão ser copiados como “A comprar”';
- const rep=esp.modo==='nova'&&nomeUsado($('#espNome').value);$('#espAv').hidden=!rep;
- $('#espIr').disabled=!v.length||rep||(esp.modo==='nova'&&!$('#espNome').value.trim())||(esp.modo==='existe'&&!dest);return v}
-function espModo(m){esp.modo=m;const d=$('#espD');d.querySelectorAll('.esp-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));d.querySelector('.esp-seg').dataset.m=m;
- d.querySelectorAll('.esp-m').forEach(x=>{const on=x.dataset.m===m;x.hidden=!on;if(on){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}});$('#espDupL').hidden=m!=='existe';espConta()}
+ const nova=esp.dir==='enviar'&&esp.modo==='nova',rep=nova&&nomeUsado($('#espNome').value);$('#espAv').hidden=!rep;
+ $('#espIr').disabled=!v.length||rep||(nova&&!$('#espNome').value.trim())||(!nova&&!dest);return v}
+function espModo(m){esp.modo=m;const d=$('#espD');d.querySelectorAll('#espSegM button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#espSegM').dataset.m=m;
+ d.querySelectorAll('.esp-enviar .esp-m').forEach(x=>{const on=x.dataset.m===m;x.hidden=!on;if(on){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}});espVis();espConta()}
+function espDir(m){esp.dir=m;const d=$('#espD');d.querySelectorAll('#espSegD button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#espSegD').dataset.m=m==='trazer'?'existe':'nova';
+ const tz=d.querySelector('.esp-trazer'),ev=d.querySelector('.esp-enviar');tz.hidden=m!=='trazer';ev.hidden=m==='trazer';const vis=m==='trazer'?tz:ev;vis.classList.remove('in');void vis.offsetWidth;vis.classList.add('in');
+ const o=esp.de===MK?MKO:D.obras.get(esp.de),n=itensDe(esp.de).length;
+ $('#espS').textContent=m==='trazer'?`Copia os itens de outra obra para “${o?.nome||''}”, sem precisar cadastrar de novo.`:(n?(n===1?'Copia o item desta obra para outra, sem precisar cadastrar de novo.':`Copia os ${n} itens desta obra para outra, sem precisar cadastrar de novo.`):'Esta obra ainda não tem itens. Use “Trazer de outra obra” para copiar para cá.');
+ espVis();espConta()}
+function espVis(){$('#espDupL').hidden=!(esp.dir==='trazer'||esp.modo==='existe')}
 async function espAcao(act,id,b){const d=$('#espD');
  if(act==='esp-abrir'){if(!db||ro){toast('Não dá para copiar sem acesso de edição');return}const o=id===MK?MKO:D.obras.get(id);if(!o)return;esp={de:id,modo:'nova'};
   const n=itensDe(id).length;$('#espT').textContent=`Espelhar “${o.nome}”`;$('#espS').textContent=n?(n===1?'Copia o item desta obra para outra, sem precisar cadastrar de novo.':`Copia os ${n} itens desta obra para outra, sem precisar cadastrar de novo.`):'Esta obra ainda não tem itens para copiar.';
   $('#espNome').value=`${o.nome} (cópia)`;$('#espDest').innerHTML=[...obras().map(x=>[x.id,x.nome]),[MK,MKO.nome]].filter(([v])=>v!==id).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
-  $('#espIr').textContent='Espelhar';espModo('nova');try{d.showModal()}catch{d.setAttribute('open','')}setTimeout(()=>{const i=$('#espNome');i.focus();i.select()},250);return}
+  const origs=[...obras().map(x=>[x.id,x.nome]),[MK,MKO.nome]].filter(([v])=>v!==id).map(([v,l])=>[v,l,itensDe(v).length]).sort((a,b)=>(b[2]>0)-(a[2]>0));
+  $('#espOrig').innerHTML=origs.map(([v,l,c])=>`<option value="${esc(v)}">${esc(l)} · ${c} ${c===1?'item':'itens'}</option>`).join('');
+  $('#espIr').textContent='Espelhar';espModo('nova');espDir(n?'enviar':'trazer');try{d.showModal()}catch{d.setAttribute('open','')}if(n)setTimeout(()=>{const i=$('#espNome');i.focus();i.select()},250);return}
  if(act==='esp-fechar'){try{d.close()}catch{d.removeAttribute('open')}return}
  if(act==='esp-modo'){espModo(b.dataset.m);return}
+ if(act==='esp-dir'){espDir(b.dataset.m);return}
  if(act==='esp-ir'){const v=espConta();if(!v.length)return;const bt=$('#espIr');bt.disabled=true;let dest=$('#espDest').value;
-  if(esp.modo==='nova'){const nome=$('#espNome').value.trim();if(!nome)return;const o=esp.de===MK?null:D.obras.get(esp.de);bt.textContent='Criando a obra…';dest=await save('obras',null,{nome,prazo:o?.prazo||'',nota:''});if(!dest){bt.disabled=false;bt.textContent='Espelhar';return}}
+  dest=espDestino();if(esp.dir==='enviar'&&esp.modo==='nova'){const nome=$('#espNome').value.trim();if(!nome)return;const o=esp.de===MK?null:D.obras.get(esp.de);bt.textContent='Criando a obra…';dest=await save('obras',null,{nome,prazo:o?.prazo||'',nota:''});if(!dest){bt.disabled=false;bt.textContent='Espelhar';return}}
   let ok=0;for(const it of v){const {id:_i,obra:_o,status:_s,naObra:_n,tags:_t,criado:_c,ordem:_r,anexos:_a,...resto}=it;bt.textContent=`Copiando ${ok+1} de ${v.length}…`;
    if(await save('itens',null,{...resto,obra:dest,status:'comprar',tags:[],fotos:Array.isArray(it.fotos)?it.fotos:[]}))ok++}
   for(let t=0;t<40&&dest!==MK&&!D.obras.has(dest);t++)await new Promise(r=>setTimeout(r,100));
@@ -1325,7 +1342,7 @@ async function espAcao(act,id,b){const d=$('#espD');
   ui.view='obras';ui.obra=dest;ui.st='all';ui.q='';$('#q').value='';setHash();render();scrollTo({top:0,behavior:'smooth'})}
 }
 document.addEventListener('input',e=>{if(e.target.id==='espNome')espConta()});
-document.addEventListener('change',e=>{if(['espComp','espDup','espDest'].includes(e.target.id))espConta()});
+document.addEventListener('change',e=>{if(['espComp','espDup','espDest','espOrig'].includes(e.target.id))espConta()});
 /* ---------- renomear obra pelo título ---------- */
 function renFim(){const f=$('#oRenF');if(!f)return;f.hidden=true;$('#oTitle').hidden=false;$('#oRen').hidden=true}
 function renAbrir(id){const o=D.obras.get(id);if(!o)return;const f=$('#oRenF'),i=$('#oRenI');f.dataset.id=id;i.value=o.nome||'';$('#oTitle').hidden=true;$('#oRen').hidden=true;f.hidden=false;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');i.focus();i.select()}
