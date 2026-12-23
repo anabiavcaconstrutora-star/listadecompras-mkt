@@ -567,6 +567,40 @@ html[data-tema=escuro] .lchip.on{background:#39d248;color:#050505}
 @keyframes totBump{40%{transform:scale(1.04)}}
 html[data-tema=escuro] .tot-f output{box-shadow:inset 0 0 0 1px #262626}
 @media(max-width:520px){.conta{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.conta .cx:nth-of-type(2){display:none}.conta .tot-f{grid-column:1/-1}}
+
+/* espelhar obra */
+.esp-d{width:min(480px,calc(100% - 24px))!important}
+.esp-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--soft);margin:2px 0 14px;isolation:isolate}
+.esp-seg button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:600;font-size:14.5px;padding:9px 8px;border-radius:10px;color:var(--mute);cursor:pointer;transition:color .25s}
+.esp-seg button.on{color:#39d248}
+.esp-seg i{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:#0b0b0b;transition:transform .4s var(--ez)}
+.esp-seg[data-m=existe] i{transform:translateX(100%)}
+.esp-m.in{animation:rise .35s var(--ez)}
+.esp-op{display:flex;align-items:center;gap:10px;font-size:14.5px;padding:7px 0;cursor:pointer}
+.esp-op[hidden]{display:none}
+.esp-op input{width:18px;height:18px;accent-color:#2fb344;flex:none}
+.esp-res{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:14px 16px;border-radius:16px;background:#0b0b0b;color:#a8a8a8}
+.esp-res b{font-size:28px;color:#39d248;letter-spacing:-.02em;display:inline-block}
+.esp-res b.bump{animation:pulso .4s var(--ez)}
+html[data-tema=escuro] .esp-res{box-shadow:inset 0 0 0 1px #262626}
+#espIr:disabled{opacity:.5;cursor:not-allowed}
+
+.esp-av{margin:-6px 0 6px;color:#d92d20;font-size:13.5px;font-weight:500;animation:rise .3s var(--ez)}
+/* renomear obra */
+.ttl{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.ren{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:0;border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s,transform .25s var(--ez);animation:rise .4s var(--ez) .15s both}
+.ren[hidden]{display:none}
+.ren:hover{background:#0b0b0b;color:#39d248;box-shadow:none}
+.ren:hover svg{animation:rabisco .5s var(--ez)}
+.ren:active{transform:scale(.95)}
+@keyframes rabisco{30%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}}
+.ren-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+.ren-f[hidden]{display:none}
+.ren-f.in{animation:rise .35s var(--ez)}
+.ren-f input{flex:1 1 260px;min-width:0;font:inherit;font-size:clamp(26px,3.6vw,38px);font-weight:700;letter-spacing:-.03em;padding:4px 14px;border-radius:14px;border:2px solid #39d248;background:var(--card);color:var(--ink);outline:none;box-shadow:0 0 0 5px rgba(57,210,72,.15)}
+.ren-f input.erro{animation:treme .35s;border-color:#d92d20;box-shadow:0 0 0 5px rgba(217,45,32,.12)}
+#oTitle.in{animation:rise .35s var(--ez)}
+@media(max-width:620px){.ren span{display:none}.ren{padding:8px}}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -849,7 +883,7 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
  </section>
 
  <section id="v-obras">
-  <header class="mh"><div><button type="button" class="voltar" data-act="voltar" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><h1 id="oTitle">Todas as obras</h1><p id="oSub"></p></div><div class="acts" id="oActs"></div></header>
+  <header class="mh"><div><button type="button" class="voltar" data-act="voltar" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><div class="ttl"><h1 id="oTitle">Todas as obras</h1><button type="button" class="ren" id="oRen" data-act="ren" hidden aria-label="Renomear obra" title="Renomear obra"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Renomear</span></button><form class="ren-f" id="oRenF" hidden><input id="oRenI" aria-label="Novo nome da obra" autocomplete="off" maxlength="80"><button type="submit" class="btn pri sm">Salvar</button><button type="button" class="btn sm" data-act="ren-nao">Cancelar</button></form></div><p id="oSub"></p></div><div class="acts" id="oActs"></div></header>
   <div class="kpis" id="kpis"></div>
   <div class="tools"><input class="search" id="q" type="search" placeholder="Filtrar itens da lista" aria-label="Filtrar itens"></div>
   <div class="lists" id="groups"><p class="loading">Carregando as compras…</p></div>
@@ -917,6 +951,16 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
  <span class="dcat-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12.2a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/><path d="M9 7V4.5h6V7"/></svg></span>
  <h3 id="dcatT">Excluir categoria?</h3><p id="dcatP"></p>
  <div class="dcat-a"><button type="button" class="btn" data-act="cat-nao">Cancelar</button><button type="button" class="btn dcat-sim" data-act="cat-sim">Excluir</button></div>
+</div></dialog>
+<dialog id="espD" class="modal esp-d"><div class="dlg">
+ <div class="orc-h"><div><h3 id="espT">Espelhar obra</h3><p id="espS"></p></div><button type="button" class="ico" data-act="esp-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="esp-seg" role="tablist" aria-label="Para onde copiar"><button type="button" role="tab" data-act="esp-modo" data-m="nova" class="on">Nova obra</button><button type="button" role="tab" data-act="esp-modo" data-m="existe">Obra que já existe</button><i></i></div>
+ <div class="esp-m" data-m="nova"><label class="fld"><span>Nome da nova obra</span><input id="espNome" placeholder="Ex.: Top 2" autocomplete="off"></label><p class="esp-av" id="espAv" hidden>Já existe uma obra com esse nome. Escolha outro para não ficar repetido.</p></div>
+ <div class="esp-m" data-m="existe" hidden><label class="fld"><span>Copiar para</span><select id="espDest"></select></label></div>
+ <label class="esp-op"><input type="checkbox" id="espComp" checked><span>Incluir itens já comprados ou entregues</span></label>
+ <label class="esp-op" id="espDupL"><input type="checkbox" id="espDup" checked><span>Pular itens que já estão na obra de destino</span></label>
+ <div class="esp-res"><b id="espN">0</b><span id="espR">itens vão ser copiados como “A comprar”</span></div>
+ <div class="dcat-a"><button type="button" class="btn" data-act="esp-fechar">Cancelar</button><button type="button" class="btn pri" data-act="esp-ir" id="espIr">Espelhar</button></div>
 </div></dialog>
 <dialog id="orcD" class="modal orc-d"><div class="dlg">
  <div class="orc-h"><div><h3>Novo orçamento</h3><p id="orcS">Monte com os produtos do acervo</p></div><button type="button" class="ico" data-act="orc-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -1033,7 +1077,7 @@ function obrasView(){
   const arr=list('acervo'),cats=catsAcervo(),emCat=ui.acat!=='all';
   if(emCat&&!cats.includes(ui.acat))ui.acat='all';
   const its=emCat?arr.filter(a=>catDe(a)===ui.acat):[];
-  $('#oTitle').textContent=ui.acat!=='all'?ui.acat:'Acervo';
+  $('#oTitle').textContent=ui.acat!=='all'?ui.acat:'Acervo';renFim();
   {const vs=its.map(subAc).filter(Boolean),fx=vs.length?(Math.min(...vs)===Math.max(...vs)?money(vs[0]):`de ${money(Math.min(...vs))} a ${money(Math.max(...vs))}`):'';
   $('#oSub').textContent=ui.acat!=='all'?`${its.length} ${its.length===1?'produto':'produtos'}${fx?' · '+fx:''}`:'Catálogo de cada categoria: tipos, tamanhos, cores, design, valores e fotos'}
   $('#oActs').innerHTML=ui.acat!=='all'?`<button class="btn" data-act="acat" data-f="all">← Categorias</button><button class="btn danger ghost" data-act="cat-del" data-f="${esc(ui.acat)}">Excluir categoria</button>${catDoc(ui.acat)?`<button class="btn" data-act="edit" data-c="categorias" data-id="${esc(catDoc(ui.acat).id)}">Editar categoria</button>`:''}<button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`:`<button class="btn" data-act="new" data-c="categorias">+ Categoria</button><button class="btn pri" data-act="new" data-c="acervo">+ Produto</button>`;
@@ -1047,7 +1091,7 @@ function obrasView(){
   const arr=list('fornecedores').sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
   const cats=[...new Set(arr.map(x=>String(x.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(ui.fcat!=='all'&&!cats.includes(ui.fcat))ui.fcat='all';
-  $('#oTitle').textContent='Fornecedores';
+  $('#oTitle').textContent='Fornecedores';renFim();
   $('#oSub').textContent='Contatos de quem vende para as obras e o marketing';
   $('#oActs').innerHTML='<button class="btn pri" data-act="new" data-c="fornecedores">+ Fornecedor</button>';
   $('#q').placeholder='Buscar nome, contato ou telefone';
@@ -1057,7 +1101,7 @@ function obrasView(){
  }
  if(v==='clientes'||v==='devolucoes'){
   const isC=v==='clientes',arr=list(v).sort(byOrd),done=x=>isC?x.status==='entregue':x.status==='devolvido',p=arr.filter(x=>!done(x));
-  $('#oTitle').textContent=isC?'Clientes com pendências':'Para devolução';
+  $('#oTitle').textContent=isC?'Clientes com pendências':'Para devolução';renFim();
   $('#oSub').textContent=isC?'Clientes que ainda esperam itens da promoção':'Itens que precisam voltar para o fornecedor';
   $('#oActs').innerHTML=`<button class="btn pri" data-act="new" data-c="${v}">${isC?'+ Cliente':'+ Devolução'}</button>`;
   $('#q').placeholder=isC?'Buscar cliente ou item':'Buscar item';
@@ -1067,11 +1111,12 @@ function obrasView(){
  }
  const o=v==='marketing'?MKO:(ui.obra==='all'?null:D.obras.get(ui.obra));
  if(v==='obras'&&ui.obra!=='all'&&!o&&loaded)ui.obra='all';
- $('#oTitle').textContent=o?o.nome:'Todas as obras';
+ if(!$('#oRenF').hidden&&$('#oRenF').dataset.id!==(o?o.id:''))renFim();
+ $('#oTitle').textContent=o?o.nome:'Todas as obras';$('#oRen').hidden=!(o&&o.id!==MK)||!$('#oRenF').hidden;$('#oRen').dataset.id=o?o.id:'';
  const base=itemsOf(o?o.id:'all');
  $('#oSub').textContent=o?[o.prazo,o.nota].filter(Boolean).join(' · ')||`${base.length} itens`:`${base.length} itens em ${obras().length} obras`;
  $('#q').placeholder='Filtrar itens da lista';
- $('#oActs').innerHTML=`<button class="btn" data-act="rel" data-id="${esc(o?o.id:'all')}">${NI.rel}Relatório</button>`+(o&&o.id!==MK?`<button class="btn" data-act="edit" data-c="obras" data-id="${esc(o.id)}">Editar obra</button>`:'')+`<button class="btn pri" data-act="new-item">+ Novo item</button>`;
+ $('#oActs').innerHTML=`<button class="btn" data-act="rel" data-id="${esc(o?o.id:'all')}">${NI.rel}Relatório</button>`+(o?`<button class="btn" data-act="esp-abrir" data-id="${esc(o.id)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Espelhar</button>`:'')+(o&&o.id!==MK?`<button class="btn" data-act="edit" data-c="obras" data-id="${esc(o.id)}">Editar obra</button>`:'')+`<button class="btn pri" data-act="new-item">+ Novo item</button>`;
  const n=s=>base.filter(i=>i.status===s).length;
  $('#kpis').innerHTML=Object.entries(ST).map(([k,l])=>`<button class="kpi k-${k}${ui.st===k?' on':''}" data-act="st-f" data-st="${k}"><span>${l}</span><b>${n(k)}</b></button>`).join('');
  if(!loaded){if(!db)g.innerHTML='';return}
@@ -1197,6 +1242,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('.lchip');if(!b)r
 document.addEventListener('input',e=>{const i=e.target;if(!(i instanceof HTMLInputElement)||i.getAttribute('list')!=='locl')return;const f=i.closest('.fld');f&&f.querySelectorAll('.lchip').forEach(c=>c.classList.toggle('on',norm(c.dataset.local)===norm(i.value)))});
 function itTot(){const o=$('#itTot');if(!o)return;const q=parseFloat(String($('#f_qtd')?.value||'').replace(',','.'))||0,p=parseFloat(String($('#f_preco')?.value||'').replace(',','.'))||0,t=q*p;const novo=t?money(t):'R$ 0,00';if(o.textContent!==novo){o.textContent=novo;o.classList.remove('bump');void o.offsetWidth;o.classList.add('bump')}o.closest('.tot-f').classList.toggle('vazio',!t)}
 document.addEventListener('input',e=>{if(e.target.id==='f_qtd'||e.target.id==='f_preco')itTot()});
+/* ---------- espelhar uma obra em outra ---------- */
+let esp={de:null,modo:'nova'};
+const nomeUsado=(n,fora)=>{const k=norm(n).trim();return !!k&&(obras().some(o=>o.id!==fora&&norm(o.nome).trim()===k)||k===norm(MKO.nome))};
+const itensDe=id=>list('itens').filter(i=>i.obra===id);
+function espConta(){const d=$('#espD');if(!d)return [];const comp=$('#espComp').checked,dup=$('#espDup').checked&&esp.modo==='existe',dest=$('#espDest').value;
+ const ja=new Set(dup?itensDe(dest).map(i=>norm(i.produto).trim()):[]);
+ const v=itensDe(esp.de).filter(i=>(comp||!(i.status==='comprado'||i.status==='entregue'))&&!ja.has(norm(i.produto).trim()));
+ const n=$('#espN');if(n.textContent!==String(v.length)){n.textContent=v.length;n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}
+ $('#espR').textContent=v.length===1?'item vai ser copiado como “A comprar”':'itens vão ser copiados como “A comprar”';
+ const rep=esp.modo==='nova'&&nomeUsado($('#espNome').value);$('#espAv').hidden=!rep;
+ $('#espIr').disabled=!v.length||rep||(esp.modo==='nova'&&!$('#espNome').value.trim())||(esp.modo==='existe'&&!dest);return v}
+function espModo(m){esp.modo=m;const d=$('#espD');d.querySelectorAll('.esp-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));d.querySelector('.esp-seg').dataset.m=m;
+ d.querySelectorAll('.esp-m').forEach(x=>{const on=x.dataset.m===m;x.hidden=!on;if(on){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}});$('#espDupL').hidden=m!=='existe';espConta()}
+async function espAcao(act,id,b){const d=$('#espD');
+ if(act==='esp-abrir'){if(!db||ro){toast('Não dá para copiar sem acesso de edição');return}const o=id===MK?MKO:D.obras.get(id);if(!o)return;esp={de:id,modo:'nova'};
+  const n=itensDe(id).length;$('#espT').textContent=`Espelhar “${o.nome}”`;$('#espS').textContent=n?(n===1?'Copia o item desta obra para outra, sem precisar cadastrar de novo.':`Copia os ${n} itens desta obra para outra, sem precisar cadastrar de novo.`):'Esta obra ainda não tem itens para copiar.';
+  $('#espNome').value=`${o.nome} (cópia)`;$('#espDest').innerHTML=[...obras().map(x=>[x.id,x.nome]),[MK,MKO.nome]].filter(([v])=>v!==id).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  $('#espIr').textContent='Espelhar';espModo('nova');try{d.showModal()}catch{d.setAttribute('open','')}setTimeout(()=>{const i=$('#espNome');i.focus();i.select()},250);return}
+ if(act==='esp-fechar'){try{d.close()}catch{d.removeAttribute('open')}return}
+ if(act==='esp-modo'){espModo(b.dataset.m);return}
+ if(act==='esp-ir'){const v=espConta();if(!v.length)return;const bt=$('#espIr');bt.disabled=true;let dest=$('#espDest').value;
+  if(esp.modo==='nova'){const nome=$('#espNome').value.trim();if(!nome)return;const o=esp.de===MK?null:D.obras.get(esp.de);bt.textContent='Criando a obra…';dest=await save('obras',null,{nome,prazo:o?.prazo||'',nota:''});if(!dest){bt.disabled=false;bt.textContent='Espelhar';return}}
+  let ok=0;for(const it of v){const {id:_i,obra:_o,status:_s,naObra:_n,tags:_t,criado:_c,ordem:_r,...resto}=it;bt.textContent=`Copiando ${ok+1} de ${v.length}…`;
+   if(await save('itens',null,{...resto,obra:dest,status:'comprar',tags:[],fotos:Array.isArray(it.fotos)?it.fotos:[]}))ok++}
+  for(let t=0;t<40&&dest!==MK&&!D.obras.has(dest);t++)await new Promise(r=>setTimeout(r,100));
+  try{d.close()}catch{d.removeAttribute('open')}
+  toast(ok===v.length?`${ok} ${ok===1?'item copiado':'itens copiados'} para ${obraNome(dest)}`:`${ok} de ${v.length} itens copiados`);
+  ui.view='obras';ui.obra=dest;ui.st='all';ui.q='';$('#q').value='';setHash();render();scrollTo({top:0,behavior:'smooth'})}
+}
+document.addEventListener('input',e=>{if(e.target.id==='espNome')espConta()});
+document.addEventListener('change',e=>{if(['espComp','espDup','espDest'].includes(e.target.id))espConta()});
+/* ---------- renomear obra pelo título ---------- */
+function renFim(){const f=$('#oRenF');if(!f)return;f.hidden=true;$('#oTitle').hidden=false;$('#oRen').hidden=true}
+function renAbrir(id){const o=D.obras.get(id);if(!o)return;const f=$('#oRenF'),i=$('#oRenI');f.dataset.id=id;i.value=o.nome||'';$('#oTitle').hidden=true;$('#oRen').hidden=true;f.hidden=false;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');i.focus();i.select()}
+function renFechar(){const f=$('#oRenF');f.hidden=true;$('#oTitle').hidden=false;$('#oRen').hidden=false;const t=$('#oTitle');t.classList.remove('in');void t.offsetWidth;t.classList.add('in')}
+document.addEventListener('submit',async e=>{if(e.target.id!=='oRenF')return;e.preventDefault();const f=e.target,id=f.dataset.id,n=$('#oRenI').value.trim(),o=D.obras.get(id);
+ if(!n||!o){renFechar();return}if(n===o.nome){renFechar();return}
+ if(nomeUsado(n,id)){toast('Já existe uma obra com esse nome');const i=$('#oRenI');i.classList.remove('erro');void i.offsetWidth;i.classList.add('erro');return}
+ if(await save('obras',id,{nome:n})){o.nome=n;$('#oTitle').textContent=n;renFechar();toast('Obra renomeada');nav()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='oRenI'){e.preventDefault();renFechar()}});
 const soDig=t=>String(t||'').replace(/\D/g,'');
 function zap(t){let d=soDig(t);if(!d)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d}
 function fornHtml(arr){
@@ -1638,6 +1723,9 @@ document.addEventListener('click',async e=>{
  else if(act==='acat'){ui.acat=b.dataset.f;ui.atipo='all';obrasView();animaTela&&(ultimaTela='',animaTela())}
  else if(act==='atipo'){ui.atipo=b.dataset.f;obrasView()}
  else if(act.startsWith('orc-'))orcAcao(act,id,b);
+ else if(act.startsWith('esp-'))espAcao(act,id,b);
+ else if(act==='ren'){if(!db||ro){toast('Não dá para renomear sem acesso de edição');return}renAbrir(b.dataset.id)}
+ else if(act==='ren-nao')renFechar();
  else if(act==='voltar'){if((history.state?.d||0)>0)history.back();else{ui.view='inicio';setHash();render();scrollTo({top:0})}}
  else if(act==='cat-del'){if(!db||ro){toast('Não dá para excluir sem acesso de edição');return}const n=b.dataset.f,q=list('acervo').filter(a=>catDe(a)===n).length,d=$('#dcat');d.dataset.f=n;
   $('#dcatT').textContent=`Excluir “${n}”?`;$('#dcatP').innerHTML=q?`A categoria e <b>${q} ${q===1?'produto':'produtos'}</b> dela saem do acervo. Isso não pode ser desfeito.`:'A categoria está vazia e vai sair do acervo.';
