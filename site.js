@@ -90,6 +90,17 @@
    if(error)throw error;
    return path;
   },
+  // Nota fiscal e documentos: PDF vai como está; imagem é reduzida como as fotos
+  async enviarArquivo(file){
+   const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+   if(!pdf&&!String(file.type).startsWith('image/'))throw new Error('tipo');
+   const blob=pdf?file:await reduzir(file);
+   const tipo=pdf?'application/pdf':'image/jpeg';
+   const path=`anexos/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${pdf?'pdf':'jpg'}`;
+   const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:tipo,upsert:false});
+   if(error)throw error;
+   return {path,tipo,tam:blob.size};
+  },
   async urlFoto(path){
    if(urlsFoto[path]&&urlsFoto[path].ate>Date.now())return urlsFoto[path].url;
    const {data,error}=await sb.storage.from('fotos').createSignedUrl(path,3600);

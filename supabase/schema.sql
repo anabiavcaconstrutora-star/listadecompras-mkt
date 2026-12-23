@@ -61,3 +61,6 @@ on conflict (id) do nothing;
 create policy "fotos: ler" on storage.objects for select to authenticated using (bucket_id = 'fotos');
 create policy "fotos: enviar" on storage.objects for insert to authenticated with check (bucket_id = 'fotos');
 create policy "fotos: apagar" on storage.objects for delete to authenticated using (bucket_id = 'fotos');
+
+-- Nota fiscal e documentos dos itens: o bucket "fotos" também aceita PDF
+update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','application/pdf'] where id = 'fotos';

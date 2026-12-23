@@ -601,6 +601,49 @@ html[data-tema=escuro] .esp-res{box-shadow:inset 0 0 0 1px #262626}
 .ren-f input.erro{animation:treme .35s;border-color:#d92d20;box-shadow:0 0 0 5px rgba(217,45,32,.12)}
 #oTitle.in{animation:rise .35s var(--ez)}
 @media(max-width:620px){.ren span{display:none}.ren{padding:8px}}
+
+/* nota fiscal e documentos */
+.anx{display:flex;flex-direction:column;gap:8px}
+.ax{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);animation:rise .35s var(--ez) both;animation-delay:calc(var(--i,0)*40ms)}
+.ax-ic{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.ax.nf .ax-ic{background:#0b0b0b;color:#39d248}
+.ax-tx{all:unset;flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer}
+.ax-tx b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-tx small{font-size:12.5px;color:var(--mute)}
+.ax-tx small em{font-style:normal;font-weight:700;color:#1f8a2e}
+html[data-tema=escuro] .ax-tx small em{color:#39d248}
+.ax-tx:hover b{text-decoration:underline}
+.ax-x{width:34px;height:34px;flex:none;border:0;border-radius:10px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.ax-x:hover,.ax-x.armed{background:#fdecec;color:#d92d20}
+html[data-tema=escuro] .ax-x:hover,html[data-tema=escuro] .ax-x.armed{background:#3a1514;color:#ff6b61}
+.ax.up{opacity:.75}
+.ax-sp{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:#39d248;animation:gira .8s linear infinite}
+.ax-bts{display:flex;flex-wrap:wrap;gap:8px}
+.ax-add{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s,box-shadow .2s,transform .2s var(--ez)}
+.ax-add:hover{box-shadow:inset 0 0 0 1px #39d248}
+.ax-add:active{transform:scale(.96)}
+.ax-add.nf{background:#0b0b0b;color:#39d248;box-shadow:none}
+.ax-add.nf:hover{background:#1a1a1a}
+.ax-add:focus-within{outline:2px solid #39d248;outline-offset:2px}
+
+/* texto dos botões de anexo (o .fld span não deve pegar aqui) */
+.anx-f .ax-add span,.anx-f .ax-tx span{display:inline;margin:0;font-size:inherit;font-weight:inherit;color:inherit}
+.anx-f .ax-ic{margin:0}
+.fld .lchips{display:flex;margin-bottom:0;font-size:inherit;color:inherit}
+/* editar locais */
+.lchip-ed{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;background:none;color:var(--mute);outline:1.5px dashed var(--line);outline-offset:-1.5px;cursor:pointer;transition:color .2s,outline-color .2s,background .2s;animation:rise .35s var(--ez) both;animation-delay:calc(var(--i)*30ms)}
+.lchip-ed:hover{color:var(--ink);outline-color:#39d248;background:var(--soft)}
+.lchip-ed:hover svg{animation:rabisco .5s var(--ez)}
+.loc-d{width:min(440px,calc(100% - 24px))!important}
+.loc-l{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin:0 -4px;padding:2px 4px}
+.loc-r{display:flex;align-items:center;gap:4px;animation:rise .3s var(--ez) both;animation-delay:calc(var(--i)*25ms)}
+.loc-r input{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.loc-r input:focus{outline:2px solid #39d248;outline-offset:-1px}
+.loc-r .ico:disabled{opacity:.3}
+.loc-x:hover{color:#d92d20}
+.loc-novo{display:flex;gap:8px;margin-top:12px}
+.loc-novo input{flex:1;min-width:0;min-height:42px;border:1.5px dashed var(--line);border-radius:12px;padding:6px 12px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
+.loc-novo input:focus{outline:none;border-color:#39d248;border-style:solid;background:var(--card)}
 /* ---------- movimento ---------- */
 :root{--ez:cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -962,6 +1005,12 @@ dialog[open]::backdrop{animation:fade .25s var(--ez)}
  <div class="esp-res"><b id="espN">0</b><span id="espR">itens vão ser copiados como “A comprar”</span></div>
  <div class="dcat-a"><button type="button" class="btn" data-act="esp-fechar">Cancelar</button><button type="button" class="btn pri" data-act="esp-ir" id="espIr">Espelhar</button></div>
 </div></dialog>
+<dialog id="locD" class="modal loc-d"><div class="dlg">
+ <div class="orc-h"><div><h3>Locais de uso</h3><p>Aparecem como opção no campo “Local onde será usado” de todos os itens.</p></div><button type="button" class="ico" data-act="loc-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="loc-l" id="locL"></div>
+ <form class="loc-novo" id="locNovo"><input id="locIn" placeholder="Novo local, ex.: Academia" autocomplete="off" maxlength="40" aria-label="Novo local"><button type="submit" class="btn">+ Adicionar</button></form>
+ <div class="dcat-a"><button type="button" class="btn" data-act="loc-fechar">Cancelar</button><button type="button" class="btn pri" data-act="loc-salvar">Salvar locais</button></div>
+</div></dialog>
 <dialog id="orcD" class="modal orc-d"><div class="dlg">
  <div class="orc-h"><div><h3>Novo orçamento</h3><p id="orcS">Monte com os produtos do acervo</p></div><button type="button" class="ico" data-act="orc-fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
  <label class="fld"><span>Nome do orçamento</span><input id="orcNome" placeholder="Ex.: Kit de entrega Bem Viver"></label>
@@ -985,7 +1034,7 @@ const money=v=>typeof v==='number'&&isFinite(v)?BRL.format(v):'';
 const ST={comprar:'A comprar',info:'Aguardando info',comprado:'Comprado',entregue:'Entregue'};
 const STO={info:0,comprar:1,comprado:2,entregue:3};
 const UR={alta:'Alta',media:'Média',baixa:'Baixa'},URO={alta:0,media:1,baixa:2};
-const COLS=['obras','itens','clientes','devolucoes','cotacoes','buscas','fornecedores','acervo','categorias'];
+const COLS=['obras','itens','clientes','devolucoes','cotacoes','buscas','fornecedores','acervo','categorias','ajustes'];
 const D={};COLS.forEach(c=>D[c]=new Map());
 const ready={};let db=null,dirty=false,loaded=false,ro=false;
 let ui={view:'inicio',obra:'all',st:'all',q:'',busca:null,cf:'pendente',rel:'all',relEnt:false,fcat:'all',acat:'all',atipo:'all'};
@@ -1143,6 +1192,10 @@ function clientesHtml(cls){
   return `<div class="cl${ok?' done':''}"><button class="ck${ok?' on':''}" data-act="toggle" data-c="clientes" data-id="${esc(c.id)}" data-a="pendente" data-b="entregue" aria-label="${ok?'Desmarcar':'Marcar'} entrega de ${esc(c.nome)}" title="${ok?'Entregue':'Marcar como entregue'}"></button><div><h4>${esc(c.nome)}</h4><p class="m"><span class="ob">${esc(obraNome(c.obra||'alagoinhas'))}</span> · <span class="cnt">${ok?'Tudo entregue':f}</span>${c.motivo?' · '+esc(c.motivo):''} · <button class="lnk" data-act="edit" data-c="clientes" data-id="${esc(c.id)}">editar</button></p>${!ok&&parts.length?`<div class="chips">${parts.slice(0,5).map(p=>`<span>${esc(p)}</span>`).join('')}${parts.length>5?`<span class="more">+${parts.length-5}</span>`:''}</div>`:''}</div></div>`}).join('')||`<p class="empty">${ui.cf==='entregue'?'Nenhum cliente marcado como entregue ainda.':'Nenhum cliente pendente.'}</p>`}</div>`;
 }
 const subAc=a=>typeof a.preco==='number'&&a.preco>0?a.preco:0;
+const locaisDoc=()=>list('ajustes').find(x=>x.chave==='locais');
+const locaisLista=()=>{const a=locaisDoc();return Array.isArray(a?.lista)?a.lista.filter(Boolean):LOCAIS};
+const I_PEN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
+function chipsLocais(v){const L=locaisLista();return L.map((x,i)=>`<button type="button" class="lchip${norm(x)===norm(v)?' on':''}" data-local="${esc(x)}" style="--i:${i}">${esc(x)}</button>`).join('')+`<button type="button" class="lchip-ed" data-act="loc-ed" style="--i:${L.length}">${I_PEN}Editar locais</button>`}
 const LOCAIS=['Área Kids','Biblioteca','Área de Piscina','Área Pet','Salão de Festa','Micromarket'];
 const DEFCAT=['Outdoor','Caixas VCA','Equipamento de obra','Rádio'];
 const catDe=a=>String(a.categoria||'').trim()||'Sem categoria';
@@ -1264,7 +1317,7 @@ async function espAcao(act,id,b){const d=$('#espD');
  if(act==='esp-modo'){espModo(b.dataset.m);return}
  if(act==='esp-ir'){const v=espConta();if(!v.length)return;const bt=$('#espIr');bt.disabled=true;let dest=$('#espDest').value;
   if(esp.modo==='nova'){const nome=$('#espNome').value.trim();if(!nome)return;const o=esp.de===MK?null:D.obras.get(esp.de);bt.textContent='Criando a obra…';dest=await save('obras',null,{nome,prazo:o?.prazo||'',nota:''});if(!dest){bt.disabled=false;bt.textContent='Espelhar';return}}
-  let ok=0;for(const it of v){const {id:_i,obra:_o,status:_s,naObra:_n,tags:_t,criado:_c,ordem:_r,...resto}=it;bt.textContent=`Copiando ${ok+1} de ${v.length}…`;
+  let ok=0;for(const it of v){const {id:_i,obra:_o,status:_s,naObra:_n,tags:_t,criado:_c,ordem:_r,anexos:_a,...resto}=it;bt.textContent=`Copiando ${ok+1} de ${v.length}…`;
    if(await save('itens',null,{...resto,obra:dest,status:'comprar',tags:[],fotos:Array.isArray(it.fotos)?it.fotos:[]}))ok++}
   for(let t=0;t<40&&dest!==MK&&!D.obras.has(dest);t++)await new Promise(r=>setTimeout(r,100));
   try{d.close()}catch{d.removeAttribute('open')}
@@ -1282,6 +1335,51 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='oRenF')return;e.p
  if(nomeUsado(n,id)){toast('Já existe uma obra com esse nome');const i=$('#oRenI');i.classList.remove('erro');void i.offsetWidth;i.classList.add('erro');return}
  if(await save('obras',id,{nome:n})){o.nome=n;$('#oTitle').textContent=n;renFechar();toast('Obra renomeada');nav()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='oRenI'){e.preventDefault();renFechar()}});
+/* ---------- nota fiscal e documentos (PDF ou imagem) ---------- */
+let anx={arr:[],id:null},anxEnv=0;
+const I_PDF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+const I_IMG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>';
+const I_CLIP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>';
+const temAnexos=()=>!!window.SITE?.enviarArquivo;
+function anexosHtml(){return temAnexos()?'<div class="fld anx-f"><span>Nota fiscal e documentos</span><div class="anx"></div></div>':''}
+function anexosAbrir(id,arr){anx={arr:Array.isArray(arr)?arr.filter(a=>a&&a.p).map(a=>({...a})):[],id};anxEnv=0;drawAnexos()}
+const tamTxt=b=>!b?'':b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function drawAnexos(){const el=document.querySelector('#iflds .anx');if(!el)return;
+ el.innerHTML=anx.arr.map((a,k)=>{const pdf=/pdf/i.test(a.tipo||'')||/\.pdf$/i.test(a.nome||'');return `<div class="ax${a.t==='nf'?' nf':''}" style="--i:${k}"><span class="ax-ic">${pdf?I_PDF:I_IMG}</span><button type="button" class="ax-tx" data-axo="${k}" title="Abrir"><b>${esc(a.nome||'Arquivo')}</b><small>${a.t==='nf'?'<em>Nota fiscal</em>':'Documento'}${a.tam?' · '+tamTxt(a.tam):''}</small></button><button type="button" class="ax-x" data-axx="${k}" aria-label="Remover ${esc(a.nome||'arquivo')}">${XS}</button></div>`}).join('')
+  +Array.from({length:anxEnv},()=>'<div class="ax up"><span class="ax-ic"><i class="ax-sp"></i></span><span class="ax-tx"><b>Enviando…</b><small>aguarde</small></span></div>').join('')
+  +`<div class="ax-bts"><label class="ax-add nf">${I_CLIP}<span>Anexar nota fiscal</span><input type="file" accept="application/pdf,image/*" multiple class="axIn" data-t="nf" hidden></label><label class="ax-add">${I_CLIP}<span>Outro PDF ou foto</span><input type="file" accept="application/pdf,image/*" multiple class="axIn" data-t="doc" hidden></label></div>`}
+async function gravarAnexos(){if(anx.id&&db&&!ro){try{await db.doc('itens/'+anx.id).update({anexos:anx.arr})}catch{}}}
+document.addEventListener('change',async e=>{
+ if(!e.target.classList?.contains('axIn'))return;const t=e.target.dataset.t;
+ const files=[...e.target.files].filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)||f.type.startsWith('image/')).slice(0,10);e.target.value='';
+ const grandes=files.filter(f=>f.size>10485760);if(grandes.length)toast('Arquivo acima de 10 MB não pode ser anexado');
+ const ok=files.filter(f=>f.size<=10485760);if(!ok.length)return;
+ const alvo=anx;anxEnv+=ok.length;drawAnexos();
+ for(const f of ok){try{const r=await SITE.enviarArquivo(f);alvo.arr.push({p:r.path,nome:f.name,tipo:r.tipo,tam:r.tam,t,data:Date.now()})}catch{toast('Não deu para anexar '+f.name)}anxEnv--;if(anx===alvo)drawAnexos()}
+ if(anx===alvo){gravarAnexos();if(alvo.id)toast(t==='nf'?'Nota fiscal anexada':'Documento anexado')}
+});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest?.('.anx'))return;
+ const x=e.target.closest('[data-axx]');if(x){const b=x;if(!b.classList.contains('armed')){b.classList.add('armed');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('armed'),2500);toast('Toque de novo para remover');return}anx.arr.splice(+x.dataset.axx,1);drawAnexos();gravarAnexos();return}
+ const o=e.target.closest('[data-axo]');if(o){const a=anx.arr[+o.dataset.axo];if(!a)return;const w=window.open('about:blank','_blank');const u=await SITE.urlFoto(a.p);if(u&&w)w.location.href=u;else{w&&w.close();if(u)window.open(u,'_blank','noopener');else toast('Não deu para abrir o arquivo')}}
+});
+/* ---------- editar a lista de locais ---------- */
+let locEd=[];
+function locDraw(){const el=$('#locL');el.innerHTML=locEd.length?locEd.map((x,k)=>`<div class="loc-r" style="--i:${k}"><input value="${esc(x)}" data-loci="${k}" aria-label="Local ${k+1}" maxlength="40"><button type="button" class="ico" data-act="loc-subir" data-k="${k}" aria-label="Subir ${esc(x)}"${k?'':' disabled'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" class="ico loc-x" data-act="loc-tirar" data-k="${k}" aria-label="Tirar ${esc(x)}">${XS}</button></div>`).join(''):'<p class="empty">Nenhum local. Adicione abaixo.</p>'}
+document.addEventListener('input',e=>{const k=e.target.dataset?.loci;if(k!==undefined)locEd[+k]=e.target.value});
+document.addEventListener('submit',e=>{if(e.target.id!=='locNovo')return;e.preventDefault();const i=$('#locIn'),v=i.value.trim();if(!v)return;
+ if(locEd.some(x=>norm(x).trim()===norm(v))){toast('Esse local já está na lista');return}locEd.push(v);i.value='';locDraw();i.focus()});
+async function locAcao(act,b){const d=$('#locD');
+ if(act==='loc-ed'){if(!db||ro){toast('Não dá para editar sem acesso de edição');return}locEd=[...locaisLista()];locDraw();$('#locIn').value='';try{d.showModal()}catch{d.setAttribute('open','')}return}
+ if(act==='loc-fechar'){try{d.close()}catch{d.removeAttribute('open')}return}
+ if(act==='loc-tirar'){locEd.splice(+b.dataset.k,1);locDraw();return}
+ if(act==='loc-subir'){const k=+b.dataset.k;if(k>0){[locEd[k-1],locEd[k]]=[locEd[k],locEd[k-1]];locDraw()}return}
+ if(act==='loc-salvar'){const pend=$('#locIn').value.trim();if(pend)locEd.push(pend);const vistos=new Set(),lista=locEd.map(x=>String(x).trim()).filter(x=>x&&!vistos.has(norm(x))&&vistos.add(norm(x)));
+  const a=locaisDoc();b.disabled=true;const ok=a?await save('ajustes',a.id,{lista}):await save('ajustes',null,{chave:'locais',lista});b.disabled=false;if(!ok)return;
+  if(a)a.lista=lista;try{d.close()}catch{d.removeAttribute('open')}toast('Locais salvos');
+  for(let t=0;t<20&&!locaisDoc();t++)await new Promise(r=>setTimeout(r,100));
+  const i=$('#f_detalhe'),c=document.querySelector('#iflds .lchips');if(c)c.innerHTML=chipsLocais(i?i.value:'')}
+}
 const soDig=t=>String(t||'').replace(/\D/g,'');
 function zap(t){let d=soDig(t);if(!d)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d}
 function fornHtml(arr){
@@ -1485,7 +1583,7 @@ function fieldHtml([k,l,t,req,opt],v){
  let inp;
  if(t==='area')inp=`<textarea id="${idf}">${esc(v)}</textarea>`;
  else if(t==='catA'){const cs=[...new Set([...catsAcervo(),...list('acervo').map(x=>String(x.categoria||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));inp=`<input id="${idf}" value="${esc(v)}" list="catal" placeholder="Escolha ou escreva uma nova"><datalist id="catal">${cs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
- else if(t==='local'){const us=list('itens').map(x=>String(x.detalhe||'').trim()).filter(Boolean),todos=[...new Set([...LOCAIS,...us])];inp=`<input id="${idf}" value="${esc(v)}" list="locl" placeholder="Escolha abaixo ou escreva" autocomplete="off"><datalist id="locl">${todos.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><span class="lchips" role="group" aria-label="Locais">${LOCAIS.map((x,i)=>`<button type="button" class="lchip${norm(x)===norm(v)?' on':''}" data-local="${esc(x)}" style="--i:${i}">${esc(x)}</button>`).join('')}</span>`}
+ else if(t==='local'){const LS=locaisLista(),us=list('itens').map(x=>String(x.detalhe||'').trim()).filter(Boolean),todos=[...new Set([...LS,...us])];inp=`<input id="${idf}" value="${esc(v)}" list="locl" placeholder="Escolha abaixo ou escreva" autocomplete="off"><datalist id="locl">${todos.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><span class="lchips" role="group" aria-label="Locais">${chipsLocais(v)}</span>`}
  else if(t==='forn'){const ns=list('fornecedores').map(x=>String(x.nome||'').trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'));inp=`<input id="${idf}" value="${esc(v)}" list="fornl" placeholder="Nome do fornecedor"><datalist id="fornl">${ns.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
  else if(t==='cat'){const cs=[...new Set(list('fornecedores').map(x=>String(x.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));inp=`<input id="${idf}" value="${esc(v)}" list="catl" placeholder="Ex.: Móveis, Decoração, Gráfica"><datalist id="catl">${cs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
  else if(t==='sel'||t==='obra'||t==='obra2'){const op=t==='obra'?{...Object.fromEntries(obras().map(x=>[x.id,x.nome])),marketing:'Compras do marketing'}:t==='obra2'?Object.fromEntries(obras().map(x=>[x.id,x.nome])):(opt||req);inp=`<select id="${idf}">${Object.entries(op).map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`}
@@ -1510,8 +1608,8 @@ function openItem(id,preset={}){
  $('#qsec').hidden=!id;
  $('#cq').value=id?(D.cotacoes.get(id)?.consulta||[it.produto,it.detalhe].filter(Boolean).join(' ')):'';
  const fs=Object.fromEntries(IF.map(f=>[f[0],fieldHtml(f,it[f[0]])]));
- $('#iflds').innerHTML=`${fs.produto}<div class="two">${fs.obra}${fs.detalhe}</div><div class="two">${fs.urgencia}${fs.status}</div><div class="conta">${fs.qtd}<i class="cx" aria-hidden="true">×</i>${fs.preco}<i class="cx" aria-hidden="true">=</i><div class="fld tot-f"><span>Total</span><output id="itTot" aria-live="polite">R$ 0,00</output></div></div><div class="two">${fs.naObra}${fs.loja}</div><div class="two">${fs.link}${fs.telefone}</div>${fs.motivo}${fs.pendencia}${fotosHtml()}`;
- fotosAbrir('itens',id||null,it.fotos);itTot();
+ $('#iflds').innerHTML=`${fs.produto}<div class="two">${fs.obra}${fs.detalhe}</div><div class="two">${fs.urgencia}${fs.status}</div><div class="conta">${fs.qtd}<i class="cx" aria-hidden="true">×</i>${fs.preco}<i class="cx" aria-hidden="true">=</i><div class="fld tot-f"><span>Total</span><output id="itTot" aria-live="polite">R$ 0,00</output></div></div><div class="two">${fs.naObra}${fs.loja}</div><div class="two">${fs.link}${fs.telefone}</div>${fs.motivo}${fs.pendencia}${fotosHtml()}${anexosHtml()}`;
+ fotosAbrir('itens',id||null,it.fotos);anexosAbrir(id||null,it.anexos);itTot();
  $('#idel').hidden=!id;$('#idel').textContent='Excluir';
  const d=$('#drw');d.classList.remove('sai');try{d.showModal()}catch{d.setAttribute('open','')}
  drwTags=[...tagsOf(it)];drawTags();
@@ -1537,7 +1635,7 @@ const temFotos=()=>!!window.SITE?.enviarFoto;
 function fotosHtml(){return temFotos()?'<div class="fld"><span>Fotos</span><div class="fts"></div></div>':''}
 function fotosAbrir(col,id,arr){foto={arr:Array.isArray(arr)?[...arr]:[],col,id};fotosEnviando=0;drawFotos()}
 function drawFotos(){
- const el=document.querySelector('dialog[open] .fts');if(!el)return;
+ const el=document.querySelector(foto.col==='itens'?'#iflds .fts':'#flds .fts')||document.querySelector('dialog[open] .fts');if(!el)return;
  el.innerHTML=foto.arr.map((p,k)=>`<div class="ft"><img alt="Foto ${k+1}" data-p="${esc(p)}"><button type="button" class="ft-x" data-fx="${k}" aria-label="Remover foto ${k+1}">${XS}</button></div>`).join('')
   +Array.from({length:fotosEnviando},()=>'<div class="ft up">Enviando…</div>').join('')
   +`<label class="ft ft-add">${CAM}<span>Adicionar</span><input type="file" accept="image/*" multiple class="ftIn" hidden></label>`;
@@ -1566,7 +1664,7 @@ $('#ifm').addEventListener('submit',async e=>{
  e.preventDefault();
  const data=readFields(IF);if(!data)return;
  data.tags=drwTags;
- if(temFotos())data.fotos=foto.arr;
+ if(temFotos()){data.fotos=foto.arr;data.anexos=anx.arr}
  if(!data.obra){toast('Crie uma obra primeiro');return}
  const id=await save('itens',drwId,data);if(!id)return;
  if(addFrom&&!drwId){try{await db.doc('cotacoes/'+id).set(addFrom)}catch{}}
@@ -1724,6 +1822,7 @@ document.addEventListener('click',async e=>{
  else if(act==='atipo'){ui.atipo=b.dataset.f;obrasView()}
  else if(act.startsWith('orc-'))orcAcao(act,id,b);
  else if(act.startsWith('esp-'))espAcao(act,id,b);
+ else if(act.startsWith('loc-'))locAcao(act,b);
  else if(act==='ren'){if(!db||ro){toast('Não dá para renomear sem acesso de edição');return}renAbrir(b.dataset.id)}
  else if(act==='ren-nao')renFechar();
  else if(act==='voltar'){if((history.state?.d||0)>0)history.back();else{ui.view='inicio';setHash();render();scrollTo({top:0})}}
